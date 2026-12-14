@@ -1,0 +1,14 @@
+# Build output and installed packages: never committed.
+node_modules/
+dist/
+/build/*.tar.gz
+/build/*.tar.gz.sha256
+/cmd/quicbaas/frontend/test-results/
+/cmd/quicbaas/frontend/playwright-report/
+
+# The core server release CI unpacks for e2e (build/web.mk).
+/.core/
+
+# The frontend's lock names the SDK as file:../../../sdk/typescript; a local
+# link to a go-quicbaas checkout there is never committed.
+/sdk
