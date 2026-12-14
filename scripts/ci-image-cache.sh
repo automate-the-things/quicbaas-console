@@ -2,10 +2,11 @@
 # ci-image-cache.sh v9 (web Dockerfile v1.1.2, owner ruling 12-14): the scan
 # before a push is one function, scan_image. A toolchain image of a
 # repository that carries scripts/npm-tar-exception.json (the web projects)
-# is scanned to JSON and checked by scripts/trivy-npm-tar-exception.py, which
-# accepts only the fixed findings in npm's bundled tar and fails once an npm
-# release declares a fixed tar; every other image, and every other finding,
-# is refused as before.
+# is scanned to JSON and checked by scripts/trivy-npm-tar-exception.py (v2),
+# which accepts only the findings the exception file lists, in npm's bundled
+# tar at its one path and version, until the file's review_by date, and
+# fails once an npm release declares a fixed tar or the npm registry cannot
+# be read; every other image, and every other finding, is refused as before.
 # ci-image-cache.sh v8 (ci-template v1.85.3): `save` runs
 # scripts/ci-image-history.sh (v2) on the image before it writes the hand-off
 # file, as publish does before every push: a workflow artifact of a public
@@ -107,7 +108,7 @@ die() { echo "ci-image-cache: $*" >&2; exit 1; }
 # v9: scan_image <image to run trivy in> <saved image tar> <family>. Exits
 # non-zero on a fixed CRITICAL or HIGH finding; for a toolchain image with
 # scripts/npm-tar-exception.json, on any finding outside npm's bundled tar
-# or on an expired exception.
+# or not listed in it, or on an expired exception.
 scan_image() {
   local in=$1 tar=$2 fam=$3 exc=scripts/npm-tar-exception.json json rc=0
   if [ "$fam" != toolchain ] || [ ! -f "$exc" ]; then
