@@ -1,18 +1,12 @@
-# Agent Identity — load first
-
-**This project's agent is [`.claude/agents/quicbaas-console.md`](.claude/agents/quicbaas-console.md).
-Load it before doing anything else.** It is the ONLY identity used in this
-repository: every session, teammate, or subagent working here — including
-cross-repo visitors — assumes the `agent-quicbaas-console` identity for all git and
-Gitea actions, exactly as if started locally in this project. The agent file
-states where the signing key, token, and company standards live; the
-handbook's conventions are the source of truth and are never duplicated here.
-
 # Engineering Standards
 
 All coding, testing, error, API, SDK, configuration, observability and
 security standards live in the handbook and BIND this project — read
-them there; never copy them here:
+them there; never copy them here. The handbook is the company's standards
+repository, checked out beside this one for people and agents to read; no
+target, script or build step reads it, so the build stays self-contained
+(the templates this repository takes from it, `build/web.mk` and the
+`scripts/` pins, are copied in):
 
 - `../handbook/software/conventions/clean-code.md` — Clean-code principles (all
   languages): KISS/DRY/YAGNI/Boy Scout as bounded here, naming, function
@@ -56,8 +50,12 @@ make toolchain-image # the image name; make docker-build-toolchain builds it
 scripts/in-toolchain-image.sh "$(make -s toolchain-image)" make deps   # then lint, typecheck, test, build, e2e
 ```
 
-Per unit, the targets run the package.json scripts: `lint` is
-`scripts/check-self-contained.mjs` and the `scripts/*.test.mjs` tests;
+`make lint` first runs `scripts-lint` (the Makefile's one addition to the
+template, a prerequisite of its `lint`): the `scripts/*.test.mjs` tests and
+`scripts/check-self-contained.mjs` over the tree, leaving out the manifests
+of skipped units, so both run while the frontend is skipped. Per unit, the
+targets run the package.json scripts: `lint` is
+`scripts/check-self-contained.mjs`;
 `typecheck` is svelte-check held to its baseline by
 `scripts/svelte-check-baseline.mjs` (the errors the import carried: lower
 the number in package.json as they are fixed); `test` is vitest; `e2e` is
@@ -70,9 +68,13 @@ only through `make lock`.
 
 ## Dependencies
 
-The build reaches nothing outside this repository: the frontend's lint
-fails on a `file:`/`link:` dependency or lock entry that resolves outside
-it, and on tracked build output (`node_modules/`, `dist/`).
+A unit that builds reaches nothing outside this repository:
+`scripts/check-self-contained.mjs` fails on a `file:`/`link:` dependency or
+lock entry that resolves outside it, whose real path (symbolic links
+followed) is outside it, or that is not a tracked path, and on tracked
+build output (`node_modules/`, `dist/`). The frontend's `file:` SDK
+dependencies fail that check; they are why it is skipped, and the check
+leaves its manifests out only while it is.
 
 The SDK the frontend imports (`@quicbaas/sdk`, `@quicbaas/svelte-security`)
 is go-quicbaas's `sdk/typescript`, published in no release and on no
@@ -89,4 +91,6 @@ What go-quicbaas must publish for the skip to go:
   pack`) with their `.sha256`.
 
 Then package.json takes those versions, `make lock` rewrites the lock (it
-also takes `@playwright/test` 1.66.0, the pin), and the skip goes.
+also takes `@playwright/test` 1.66.0, the pin: until then the lock still
+holds the import's Playwright, and `npm ci` would fail on the mismatch),
+and the skip goes.

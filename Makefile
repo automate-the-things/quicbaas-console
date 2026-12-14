@@ -22,3 +22,19 @@ WEB_UNITS = cmd/quicbaas/frontend:quicbaas-console
 WEB_SKIP.quicbaas-console := core-sdk-unpublished
 
 include build/web.mk
+
+# `make lint` also runs scripts-lint, whatever units are skipped: the
+# repository checks' own tests (scripts/*.test.mjs) and
+# scripts/check-self-contained.mjs over the whole tree. The package.json and
+# package-lock.json of a skipped unit are left out of the dependency check
+# (its file: SDK dependencies are why it is skipped); tracked build output
+# fails anywhere. This only adds a prerequisite to the template's lint.
+SKIPPED_DIRS = $(foreach u,$(WEB_UNITS) $(WEB_TEST_UNITS),$(if $(call unit_on,$(u)),,$(call unit_dir,$(u))))
+
+.PHONY: scripts-lint
+scripts-lint:
+	@echo "== scripts: node --test, check-self-contained" >&2
+	@node --test scripts/*.test.mjs
+	@node scripts/check-self-contained.mjs $(addprefix --skip ,$(SKIPPED_DIRS)) .
+
+lint: scripts-lint

@@ -19,4 +19,5 @@ Imported from go-quicbaas at commit `0b36fea17a592e015363f70d7dfcd07a73e83d14`. 
 Alpha. It builds with the handbook web template (`build/web.mk`): `make
 web-check` without Node, `make deps lint typecheck test build` in the
 toolchain image. The frontend is skipped (`make web-skips`) until
-go-quicbaas publishes the TypeScript SDK it imports; see CLAUDE.md.
+go-quicbaas publishes the TypeScript SDK it imports; `make lint` still
+runs the repository checks in `scripts/`. See CLAUDE.md.
