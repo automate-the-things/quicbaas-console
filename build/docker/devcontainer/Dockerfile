@@ -1,7 +1,10 @@
 # syntax=docker/dockerfile:1
 # web-toolchain-dockerfile: v1.1.2. Copy to build/docker/devcontainer/Dockerfile
 # in a web project (handbook software/conventions/gui-projects.md §2). Keep it
-# verbatim: every version is in scripts/tool-pins.sh.
+# verbatim: every version this file chooses is in scripts/tool-pins.sh. The
+# Ubuntu packages are the exception: `base` runs `apt-get upgrade` (below),
+# so a rebuild from the same digest takes the archive's packages of that day
+# and is not reproducible package for package.
 #
 # Stages: `fetch` (build-only: downloads and verifies Node and trivy),
 # `base` (the base image by digest, Node and its bundled npm, a non-root
