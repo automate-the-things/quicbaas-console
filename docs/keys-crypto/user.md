@@ -1,0 +1,100 @@
+# Keys and crypto: user guide
+
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> Conflicts with this document are defects. Fix them here first.
+
+These screens manage encryption and signing keys held by the server, run single cryptographic
+operations with them, and manage SSH keys and pinned SSH hosts.
+
+## Before you start
+
+- Sign in ([sign-in](../sign-in/user.md)).
+- Use the console in a browser. The desktop application's client does not provide most of these
+  functions, and the calls fail there.
+- Table search and paging are described in [console-shell](../console-shell/user.md).
+- SSH keys need XKMS to be configured on the server.
+
+## Screens
+
+| Menu entry | Route |
+|---|---|
+| KMS | `#/kms` |
+| Crypto Console | `#/crypto` |
+| SSH Keys | `#/ssh-keys` (also `#/sshkeys`) |
+
+## Create a key
+
+1. On **KMS**, choose **+ Create Key**.
+2. Enter a **Name** if you want one.
+3. Choose the **Algorithm**: AES-256-GCM (the default), AES-128-GCM, RSA-2048, RSA-4096, ECDSA-P256,
+   ECDSA-P384 or ED25519.
+4. Choose the **Key Usage**: encrypt, decrypt, sign, verify. Encrypt and decrypt are preset. For
+   a signing key, clear them and choose sign and verify.
+5. Choose **Create**.
+
+## Manage keys
+
+| Row action | Effect |
+|---|---|
+| **Set as default** | Makes the key the default. The list does not mark which key is the default |
+| **View versions** | Lists each version with its status, creation and destruction time |
+| **Rotate key** | Creates a new version at once, with no confirmation |
+| **Disable key** / **Enable key** | Stops or resumes use of the key |
+| **Delete key** | Asks **Delete Key?** Data encrypted with the key can no longer be recovered |
+
+The list shows up to 200 keys and leaves out keys that have neither an algorithm nor a creation time.
+
+## Run a cryptographic operation
+
+**Crypto Console** has one card for each operation. Text you enter is read as UTF-8. Results are
+base64, except decrypted text; ciphertext and signatures are entered as base64.
+
+| Card | Input | Result |
+|---|---|---|
+| Encrypt | key name, text | ciphertext |
+| Decrypt | key name, ciphertext | text |
+| Sign | key name, text, hash algorithm (SHA256 by default) | signature |
+| Verify | key name, text, signature, the same hash algorithm | "Signature is valid." or "Signature is NOT valid." |
+| Hash | algorithm, text | digest |
+| Random Bytes | a count from 1 to 1048576, 32 by default | random bytes |
+| Generate Data Key | **KEK name**, size in bits, 256 by default | the plaintext key, shown once, and the wrapped key |
+
+Decrypt shows text only. Binary plaintext is not shown correctly; use the API for it. HMAC, rewrap and
+batch operations are not on this screen.
+
+## Manage SSH keys
+
+The tabs **My Keys**, **Tenant Keys** and **Service Keys** list keys by scope. The server decides which
+keys you may read or change.
+
+- **+ Generate Key**: enter a **Name** (lowercase letters, digits and hyphens, starting with a letter or
+  digit) and choose the **Algorithm**, ed25519 by default. **Scope** and **Owner** are
+  read-only and follow the open tab.
+- **Import Key**: enter a **Name**, paste the **Private Key (PEM)** or choose **Upload file**, and add
+  the **Passphrase** if the key has one. A missing name or PEM is reported in the
+  dialog. Once the request is sent, the dialog closes whether the import worked or not; only a success
+  shows a toast. Check that the key is in the list.
+- **View** shows the public key, **Copy** copies it.
+- **Delete** asks for confirmation and destroys the private key permanently.
+
+## Pin SSH hosts
+
+Open the **Known Hosts** panel on the SSH Keys screen. A pin fixes the host key a host must present.
+
+1. Choose **+ Add Pin**. The dialog shows an `ssh-keyscan` command that obtains the key.
+2. Compare the key's fingerprint with one the host's operator gave you: the command does not prove who
+   answered.
+3. Enter the **Host** and the **Host key**. The pin belongs to the scope of the open tab.
+4. Choose **Add Pin**.
+
+**Remove** asks for confirmation.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| "Key list timed out. Retry to reload." | The server did not answer in 10 seconds. Choose **Retry** |
+| A red toast after a key action | The action failed. The toast holds the reason |
+| An error in a Crypto Console card | A field is missing or the server refused the operation |
+| "SSH is not configured for this QuicBaaS instance" | Ask the server's operator to configure XKMS. The Known Hosts panel then looks empty too |
+| "A key with this name already exists in this scope" | Choose another name |

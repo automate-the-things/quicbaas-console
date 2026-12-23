@@ -1,0 +1,94 @@
+# Certificates and trust: user guide
+
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> Conflicts with this document are defects. Fix them here first.
+
+**Certificates** operates the server's certificate authority (CA). **Trust** manages cross-signed
+roots, issuer import and DNS publication. **Bootstrap** tests how a client can first obtain a server's
+CA bundle.
+
+## Before you start
+
+- Sign in ([sign-in](../sign-in/user.md)).
+- Use the console in a browser. The desktop application's client does not provide most of these
+  functions, and the calls fail there.
+- Table search and paging are described in [console-shell](../console-shell/user.md).
+- DANE publication needs a DANE publisher configured on the server.
+
+## Screens
+
+| Menu entry | Route |
+|---|---|
+| Certificates | `#/certificates` |
+| Trust | `#/trust` |
+| Bootstrap | `#/bootstrap` (also **Bootstrap Wizard** on Trust) |
+
+## Find a certificate
+
+The table shows up to 200 certificates. Set **Common Name Contains**, **Include revoked** (off) and
+**Include expired** (on), then choose **Apply Filters**. An expired certificate has an "expired" badge.
+A revoked one has no badge.
+
+**CA Info** shows the CA's own subject, issuer, serial, key and validity.
+
+## Issue a certificate
+
+1. Choose **Issue Certificate**.
+2. Enter the **Common Name**. It is required.
+3. Add the DNS names, IP addresses and email addresses, separated by commas.
+4. Set **Validity (days)** (365), the usage (server, client or both), the key algorithm and the size. A
+   size of 0 takes the default.
+5. Select **Issue as a CA certificate (sub-CA)** only for a subordinate CA.
+6. Choose **Issue**.
+7. Save the private key with **Copy** or **Download**. It is shown once and the server does not keep it.
+   A click outside the dialog also closes it. The download is one PEM file with the certificate and the
+   private key: protect it.
+
+## Sign a request
+
+Choose **Sign CSR**, paste the **CSR (PEM)**, set the validity and the usage, and choose **Sign**.
+**Download** saves `signed-certificate.pem`. The private key stays with the requester.
+
+## Verify, check and revoke
+
+- **Verify Certificate** checks a pasted certificate.
+- **Check Revocation Status** looks up a serial number. If an error message is shown, the status is
+  unknown: repeat the check.
+- **Revoke** in a row asks **Revoke Certificate?** It cannot be undone.
+- **CRL** generates the revocation list and downloads `ca.crl.pem`. Generate it again after a
+  revocation.
+- **Bundle** downloads `ca-bundle.pem`, the CA certificates clients must trust.
+
+## Manage trust
+
+- **Cross-Signed Root Pool** lists the cross-signed roots; each has a **Download**.
+- **AIA Auto-Import**: paste a certificate chain and choose **Import Issuing CAs**. The screen reports
+  how many issuers were imported.
+- **DANE TLSA Publication**: enter the **DNS Name**, the **Port** (443) and the certificate, and choose
+  **Publish DANE Records**. The screen reports how many records were published.
+
+## Try a bootstrap method
+
+1. On **Bootstrap**, choose a method: SPKI pin, DANE, Noise or direct.
+2. Enter the **Server URL** and what the method needs. Direct uses the server's automatic
+   method and needs nothing more.
+3. Choose **Bootstrap**. The button is off until the required fields are filled.
+
+The result shows the method, the server URL and, when the browser can compute it, a fingerprint. The
+fingerprint is the SHA-256 of the bundle's PEM text, not of a certificate, so do not compare it with a
+certificate fingerprint.
+
+The screen only confirms that the method returned a bundle. It does not show, download or store the
+bundle, and it does not change what the console trusts. The text on the page says that the mechanism
+can be rotated or revoked from the Barrier view; that view has no such control.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| A red alert with the server's message | The request failed. Correct the input or ask the operator |
+| "No cross-signed roots configured." | The pool is empty. This is normal unless you cross-sign |
+| "Paste at least one PEM-encoded certificate." | The text holds no PEM certificate. Paste the whole chain, with its BEGIN and END lines |
+| "Certificate PEM and DNS name are required." | Fill in both fields |
+| A "not configured" error from DANE | The server has no DANE publisher |
+| Bootstrap reports an error | Check the URL and the pin, then try again |

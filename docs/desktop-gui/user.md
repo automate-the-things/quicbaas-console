@@ -1,0 +1,52 @@
+# Desktop GUI user guide
+
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> Conflicts with this document are defects. Fix them here first.
+
+The console is one application that runs in a browser and in a desktop window.
+The menu is the same, but many screens work in a browser only. This guide covers what differs.
+
+## Prerequisites
+
+- In a browser: a go-quicbaas server that serves the console.
+- On the desktop: the go-quicbaas desktop application. [go-quicbaas](https://github.com/automate-the-things/go-quicbaas) documents the window, how to start it and its options.
+
+This repository does not publish a build of the console yet.
+
+## First run
+
+In a browser, open the address of your server and [sign in](../sign-in/user.md).
+
+The desktop application opens on [Overview](../system-overview/user.md) without asking you to sign in.
+
+## See how the console is connected
+
+Open **Connection** under Settings, at `#/connection`.
+"Current" shows:
+
+| Field | Browser | Desktop |
+|---|---|---|
+| Transport | `rest` | `wails` |
+| Address | The address the page came from | A dash |
+| Status | `connected` | `connected` |
+
+The page is read-only.
+The transport list below it is disabled: it names what exists and cannot be changed.
+In a browser it also lists `grpc-web`, `quic` and `mcp`, each marked "(not available in the browser yet)".
+
+To use another server from a browser, open that server's address.
+
+## What differs on the desktop
+
+- Deploying a fleet node over SSH is offered only there; see [agent-fleet](../agent-fleet/user.md).
+- There is no sign-in at start.
+- These screens show an error there, because the desktop application does not provide their functions: Projects, Accounts, KV Store, Vectors, Time-Series, Objects, RAG, Embeddings, Messaging, Scheduler, IAM, KMS, Secrets, Certificates, Trust, Crypto Console, Dynamic Secrets, Cluster, Nodes and Backup. Use a browser for them.
+- Barrier, Tenant Barrier, Ceremony and Bootstrap, and the Daemon check and version on Overview, may be unavailable there. Use a browser for them too.
+
+## Troubleshooting
+
+| What you see | What it means |
+|---|---|
+| The footer and Overview show `rest` in the desktop application | Those two places always show `rest`. The Connection page is right. |
+| Status is `connected` although nothing loads | The status is set at start and not checked again. Use Service Health on [Overview](../system-overview/user.md). |
+| One screen reports an error on the desktop but works in a browser | The desktop application may not provide that function. Use a browser. |

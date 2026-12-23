@@ -1,0 +1,100 @@
+# RAG and embeddings: user guide
+
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> Conflicts with this document are defects. Fix them here first.
+
+Two screens, in the **AI/ML** section of the sidebar, work with retrieval and embeddings.
+
+| Screen | Address | Use it to |
+|---|---|---|
+| RAG | `#/rag` | run a retrieval query, and list, reindex and delete indexed documents |
+| Embeddings | `#/embeddings` | manage embedding providers, generate an embedding, and inspect or clear the cache |
+
+Paging, sorting and searching in tables are described in the [console guide](../console-shell/user.md).
+
+## Prerequisites
+
+- A browser. The desktop application does not carry these functions, so there the screens show an error instead.
+- A session: [sign in](../sign-in/user.md) first.
+- For a query, a namespace that already holds indexed documents. This console cannot add them.
+- For an embedding, a provider configured on the server.
+
+## First run
+
+1. Open **Embeddings** and check that **Providers** lists at least one provider.
+2. Open **RAG**. Under **Documents**, fill in the **Namespace** and press **List** to see what is indexed.
+3. Under **Query RAG**, enter the same namespace and a question, then press **Run Query**.
+
+## RAG
+
+### Run a query
+
+1. Under **Query RAG**, fill in **Namespace** and **Query**.
+2. Optionally change **Top-K**, the most passages to return (10), and **Min Score**, the lowest score to accept (0.7).
+3. Press **Run Query**.
+
+The result shows the number of chunks and tokens, with "truncated" when the context was cut short.
+**Citations**, when the server returns any, lists each passage's file, lines and score, and **Context** shows the assembled text.
+**Clear**, offered once there is a result, removes the result and the query text. Queries are not kept: there is no history.
+
+### Work with documents
+
+Under **Documents**, fill in **Namespace** and press **List**.
+The table shows the first 100 documents; the line above it gives the total. There is no control to load the rest.
+
+- **Reindex:** press the button named **Reindex document** and its number.
+- **Delete:** press the button named **Delete document** and its number. The document is deleted at once, without a confirmation.
+
+"No documents found in this namespace." appears as soon as you type a namespace. It is meaningful only after you press **List**.
+
+### Ingest Document does not store anything
+
+The **Ingest Document** button opens a dialog with **Namespace / Collection**, **Document Content** and a file field.
+Its **Ingest** button does not add a document to the namespace, even though a success message appears.
+Do not use it; index documents by another client of the server.
+
+## Embeddings
+
+**Refresh** loads the providers and the cache statistics again.
+
+### Manage providers
+
+**Providers** lists each provider's name, type, model, dimensions and status. The default provider carries a "default" badge.
+
+- **See the details:** click the provider's name. The dialog shows its limits, address, timeout, latency, success and error counts, and the last error if there is one.
+- **Make it the default:** press the star button, or **Set as Default** in the details. The default provider has neither.
+- **Enable or disable it:** use the switch in the **Enabled** column, or **Enable** or **Disable** in the details.
+
+The screen asks the server for available providers only. A provider you disable can therefore drop out of the table, and once its details are closed no control here shows it again.
+Providers cannot be added, edited or removed on this screen.
+
+### Generate an embedding
+
+Fill in **Input Text**, choose a **Provider (optional)** or keep **Server default**, then press **Generate**.
+The result shows the first 8 values and how many more there are. When the server sends details with the result, it also shows the dimensions, the provider, the model and whether it came from the cache. The full vector cannot be copied or downloaded here.
+
+### Inspect and clear the cache
+
+**Cache Statistics** shows entries against capacity, hit rate, hits, misses, evictions and, when the server reports it, memory.
+**Clear Cache** asks "Clear Cache?"; press **Clear** to remove every entry. Cached embeddings are calculated again on next use.
+
+## Troubleshooting
+
+| What you see | Meaning | What to do |
+|---|---|---|
+| "Namespace is required." or "Query text is required." | A field of the query is empty. | Fill it in. |
+| "Query failed: …" | The server refused or failed the query. The screen has no separate notice for a server without RAG. | Read the reason in the message. |
+| "Failed to load documents: …" | The document list could not be read. | Press **List** again. |
+| "Delete failed: …" or "Reindex failed: …" | The request failed. | Read the reason in the notification. |
+| "No embedding providers registered." | The server reports no available provider. | Configure one on the server. |
+| "Failed to load providers: …" | The provider list could not be read. | Press **Refresh**. |
+| "Failed to load cache statistics: …" | The cache statistics could not be read. | Press **Refresh**. |
+| "Provider list timed out. Use Refresh to reload." or "Cache statistics timed out. Use Refresh to reload." | No answer within 10 seconds. | Press **Refresh**. |
+| "Cache not configured" | The server answered that the embedding service is unavailable. **Clear Cache** is off. | Check the service on the server. |
+| "Cache disabled" | The service runs with its cache turned off. | Enable the cache on the server if you need it. |
+| "Input text is required." | **Input Text** is empty. | Fill it in. |
+| "Generation failed: …" in a notification | The request failed. The panel shows the same reason. | Read the reason. Try another provider. |
+| "Failed: …" after you enable, disable or choose a default provider | The change was not made. | Read the reason, then try again. |
+| "Failed to clear cache: …" | The request failed. | Read the reason, then try again. |
+
+A failure in the provider list does not hide the cache statistics, and the reverse.
