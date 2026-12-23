@@ -6,17 +6,14 @@
  * and interact with it.
  *
  * Project guard: this file is ONLY included in the "chromium-acp" Playwright
- * project (see playwright.config.ts).  Running `make test-e2e` (the default
- * no-backend project) never touches this file.
+ * project (see playwright.config.ts).  The
+ * chromium-no-backend project never touches this file.
  *
  * To run:
- *   cd frontend && QUICBAAS_E2E_BACKEND=acp \
+ *   cd cmd/quicbaas/frontend && QUICBAAS_E2E_BACKEND=acp \
  *     QUICBAAS_UI_URL=https://localhost:18080/ui/ \
  *     NODE_EXTRA_CA_CERTS=/tmp/quicbaas-chrometest-data/certs/ca-chain.crt \
  *     npx playwright test --project=chromium-acp
- *
- * Or via Makefile:
- *   make test-e2e-acp
  *
  * The daemon must be started with an ACP backend registered:
  *   ./bin/quicbaasd start --http-port 18080 --grpc-port 0 \
@@ -37,7 +34,7 @@ const BASE = process.env['QUICBAAS_UI_URL'] ?? 'https://localhost:18080/ui/';
 if (!process.env['QUICBAAS_E2E_BACKEND']) {
   throw new Error(
     'session_lifecycle.spec.ts requires QUICBAAS_E2E_BACKEND=acp.\n' +
-      'Run: make test-e2e-acp  (not make test-e2e).\n' +
+      'Run: QUICBAAS_E2E_BACKEND=acp npx playwright test --project=chromium-acp\n' +
       'This file must only be executed under the chromium-acp Playwright project.',
   );
 }

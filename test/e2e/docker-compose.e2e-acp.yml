@@ -3,7 +3,12 @@
 # Layered on docker-compose.e2e.yml to run the chromium-acp session_lifecycle
 # suite with the open-source opencode agent backed by a remote ollama GPU host:
 #
-#   make test-e2e-acp-docker GPU_HOST=gpu-01.internal
+#   E2E_PROJECT=chromium-acp E2E_BACKEND=opencode \
+#   E2E_OLLAMA_URL=http://<gpu-host>:11434 \
+#     docker compose -f test/e2e/docker-compose.e2e.yml \
+#     -f test/e2e/docker-compose.e2e-acp.yml run --build --rm e2e
+#
+# It builds only in a go-quicbaas source tree (CLAUDE.md).
 #
 # Adds opencode to the image (WITH_OPENCODE=1) and mounts the host Docker socket
 # so the orchestrator's container-sandbox spawn path can launch sibling

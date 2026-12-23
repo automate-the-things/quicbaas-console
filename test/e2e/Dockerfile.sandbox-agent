@@ -15,13 +15,13 @@
 # inside the e2e container would resolve against the host filesystem, not the
 # files the e2e container wrote.
 #
-# Build (done by the Makefile test-e2e-acp-docker target with QUICBAAS_E2E_SANDBOX=1):
+# Build it on the docker host before a run with QUICBAAS_E2E_SANDBOX=1:
 #   docker build -f test/e2e/Dockerfile.sandbox-agent \
-#     --build-arg OLLAMA_URL=http://gpu-01.internal:11434 \
+#     --build-arg OLLAMA_URL=http://<gpu-host>:11434 \
 #     --build-arg OPENCODE_MODEL=qwen3:1.7b \
 #     -t quicbaas-e2e-sandbox-agent:latest test/e2e
 #
-# --network host lets the sibling reach the LAN GPU host (gpu-01.internal:11434)
+# --network host lets the sibling reach the LAN GPU host (<gpu-host>:11434)
 # via the docker host's own network namespace.
 
 FROM node:25-bookworm-slim
