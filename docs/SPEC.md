@@ -42,14 +42,14 @@ The source is imported from go-quicbaas; this repository does not build or relea
 | certificates-trust | in progress | The operator issues, signs from a request, verifies, lists and revokes certificates, and obtains the CA bundle and the revocation list. The trust page shows the cross-signed root pool, imports issuing CAs and publishes DANE records. A bootstrap page fetches a server's CA bundle by SPKI pin, DANE, Noise or automatically. | none |
 | barrier-ceremony | in progress | The barrier page shows the state for the configured strategy and offers to unseal it. Each tenant's own barrier is initialized, unsealed and sealed on its own page. New tenant shares are shown after initialization. A key ceremony enrols officers and submits each officer's signed claim. | none |
 | cluster-backup | in progress | The operator sees cluster status and the list of nodes. Backups are listed, created, verified, restored and deleted. | none |
-| desktop-gui | in progress | The same build output runs in a browser and in the desktop application. In a browser it calls the server that serves the page; in the desktop application the shared SDK client uses that application's own bindings, while tenant barriers and a few direct calls still use REST. The connection page shows the active transport and, in a browser, the server address, read-only. | none |
+| desktop-gui | in progress | The same build output runs in a browser and in the desktop application. In a browser it calls the server that serves the page; in the desktop application the published SDK (0.16.14-alpha) binds only the connection, authentication, orchestrator and some SSH calls, and tenant barriers and a few direct calls use REST. Screens on the other SDK families, such as projects, accounts, data, messaging, IAM, keys, secrets, certificates and backups, therefore work in a browser only (#12). The connection page shows the active transport and, in a browser, the server address, read-only. | none |
 | docs-match-main | in progress | Still to come: the SPEC statuses, every docs/<feature>/ folder, the README, the API and SDK reference and the operator guides describe what main does today (#10). | none |
 
 ## Interfaces
 
 - SDK: exposes none; it calls the server through go-quicbaas's TypeScript SDK, and a few REST endpoints directly (health, version, session renewal, ceremony officers).
 - CLI: none.
-- API: serves none; a browser uses the REST transport and the desktop application uses the SDK's Wails transport, except for tenant barriers and the direct endpoints above, which use REST.
+- API: serves none; a browser uses the REST transport and the desktop application uses the SDK's Wails transport, which refuses the SDK families it has no binding for (#12). Tenant barriers and the direct endpoints above use REST in both.
 - Build output: a release is `quicbaas-console-<version>.tar.gz` with its `.sha256`, made by [release.yml](../.github/workflows/release.yml).
 - Pinned core server release for the end-to-end suites: [scripts/core-pins.sh](../scripts/core-pins.sh).
 
