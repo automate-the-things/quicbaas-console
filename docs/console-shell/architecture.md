@@ -5,7 +5,7 @@
 
 ## Problem
 
-About forty screens share one session, one active tenant and one address bar.
+About forty screens share one session and one address bar, and the software factory's screens share one active tenant.
 The shell has to keep protected screens out of the page until the session is `authenticated`, keep one operator's or tenant's rows away from the next, and give every list the same controls.
 
 ## Shape
@@ -20,6 +20,10 @@ The shell has to keep protected screens out of the page until the session is `au
 | Table | [DataTable.svelte](../../cmd/quicbaas/frontend/src/components/core/DataTable.svelte), [dataTable.ts](../../cmd/quicbaas/frontend/src/lib/dataTable.ts) | Paging, sorting, search |
 | Filters | [FilterBar.svelte](../../cmd/quicbaas/frontend/src/components/core/FilterBar.svelte), [filters.ts](../../cmd/quicbaas/frontend/src/lib/filters.ts), [filterState.svelte.ts](../../cmd/quicbaas/frontend/src/lib/filterState.svelte.ts) | Selection, counts, address parameters |
 | Pickers | [RefPicker.svelte](../../cmd/quicbaas/frontend/src/components/core/RefPicker.svelte), [RefChip.svelte](../../cmd/quicbaas/frontend/src/components/core/RefChip.svelte), [providers.ts](../../cmd/quicbaas/frontend/src/lib/refs/providers.ts) | Editing and showing a reference to another object |
+
+Stores and screens reach the server through the client that `getSDKClient`
+([sdkClient.ts](../../cmd/quicbaas/frontend/src/stores/sdkClient.ts)) builds on `@quicbaas/sdk`; see the
+[desktop GUI architecture](../desktop-gui/architecture.md).
 
 ## One gate
 
@@ -92,5 +96,7 @@ Live job events are a separate stream; see [factory-jobs](../factory-jobs/user.m
 ## What the shell does not do
 
 - It does not monitor the connection: the header badge is set at start and after sign-in or registration, and nothing clears it.
+- It does not apply the active tenant to the data, AI/ML, messaging, scheduler, secrets, key and certificate screens. `getSDKClient` builds the client without it.
 - It does not remember the sidebar's width or the active tenant across a reload.
-- It has no separate page for an unknown address; it shows the placeholder view.
+- It has no separate page for an unknown address; it shows the placeholder view. An address with a damaged percent escape is not handled.
+- It does not clear the selected job when the address goes back to `#/jobs`; only the back control of the job page does.

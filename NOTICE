@@ -1,0 +1,76 @@
+quicbaas-console
+Copyright (c) 2025-2026 Jeremy Hahn
+Copyright (c) 2025-2026 Automate The Things, LLC
+
+This software is dual-licensed:
+
+1. GNU Affero General Public License v3.0 (AGPL-3.0)
+   See the LICENSE file for the full license text
+   https://www.gnu.org/licenses/agpl-3.0.html
+
+2. Commercial License
+   Contact: licensing@automatethethings.com
+   See the LICENSE-COMMERCIAL.md file for details
+
+---
+
+THIRD-PARTY COMPONENTS
+
+The built console contains code, styles or fonts from the following
+open-source components. Tools used only to build and test it are not listed.
+
+## Svelte
+Copyright (c) 2016-2026 Svelte Contributors
+License: MIT License
+https://github.com/sveltejs/svelte
+
+## clsx
+Copyright (c) Luke Edwards
+License: MIT License
+https://github.com/lukeed/clsx
+
+## esm-env
+Copyright 2022 Benjamin McCann
+License: MIT License
+https://github.com/benmccann/esm-env
+
+## Apache ECharts
+Copyright 2017-2024 The Apache Software Foundation
+License: Apache License 2.0
+https://github.com/apache/echarts
+
+## ZRender
+Copyright (c) 2017, Baidu Inc.
+License: BSD 3-Clause
+https://github.com/ecomfe/zrender
+
+## tslib
+Copyright (c) Microsoft Corporation.
+License: 0BSD
+https://github.com/microsoft/tslib
+
+## Lucide (lucide-svelte)
+Copyright (c) Lucide Contributors 2026
+Copyright (c) 2013-2026 Cole Bemis (portions from Feather)
+License: ISC License; MIT License for the portions from Feather
+https://github.com/lucide-icons/lucide
+
+## IBM Plex Sans and IBM Plex Mono (through Fontsource)
+Copyright 2017, 2019 IBM Corp. All rights reserved.
+License: SIL Open Font License 1.1
+https://github.com/IBM/plex
+
+## Tailwind CSS
+Copyright (c) Tailwind Labs, Inc.
+License: MIT License
+https://github.com/tailwindlabs/tailwindcss
+
+## daisyUI
+Copyright (c) 2020 Pouya Saadeghi
+License: MIT License
+https://github.com/saadeghi/daisyui
+
+---
+
+For licensing inquiries, contact:
+licensing@automatethethings.com

@@ -39,6 +39,10 @@ On a narrow screen the sidebar is a drawer: it starts closed, and closes when yo
 ## Use addresses
 
 Every screen has its own address after the `#`, so you can reload it, bookmark it or send it to someone who may see it.
+Someone who is not signed in arrives at Overview after signing in, and has to open the address again.
+
+After you have opened a job, **Jobs** in the sidebar and the browser's Back button still show that job.
+Use the back control on the job's page, or reload `#/jobs`, to see the list.
 
 | Screen | Address |
 |---|---|
@@ -70,6 +74,8 @@ It always offers your session's own tenant, and the others when your account may
 If the listing is refused, only your own tenant is offered and no error is shown.
 
 Selecting a tenant reloads the jobs, tasks, sessions, fleet and inbox for it.
+The screens under Data, AI/ML and Async do not follow the selection, and neither do Secrets, Dynamic Secrets, KMS, Crypto Console, Certificates and Trust.
+They do not say so: before you change something there, do not rely on the tenant named in the header.
 The selection lasts for this session in this tab; a reload returns to your own tenant.
 
 ## Change theme
@@ -103,22 +109,22 @@ A coloured dot shows the state: Exists, Missing, Expired, Disabled or Unknown.
 For a secret, type a path that is not in the list: **Create secret** then stores a new one without leaving the form.
 
 The list only suggests: a name or identifier that you type is kept even when nothing matches.
-A saved reference is shown in red with "missing" when its object no longer exists or could not be read.
 
 ## Sign out
 
-**Sign out** in the header ends the session and returns to the sign-in page.
+**Sign out** in the header signs you out in this browser and returns to the sign-in page.
 
 ## Troubleshooting
 
 | What you see | What it means |
 |---|---|
 | "This feature is under development" | The address matches no screen. Pick an entry in the sidebar. |
+| **Jobs** shows one job instead of the list | That job was opened before. Use the back control on its page, or reload `#/jobs`. |
 | Overview is highlighted while a job is open | The sidebar has no highlight for a job's own page. The page is the right one. |
 | "Connected" although the server does not answer | The badge is set when the page loads and does not follow the server afterwards. Use the Service Health panel on [Overview](../system-overview/user.md). |
 | A version in the footer that differs from the server's | The footer's version is fixed text. Overview shows the server's version. |
 | An error above a table and "Nothing loaded." | The list could not be read. It does not mean the list is empty. |
 | "No rows match the current filter." or similar | Clear the search or the filters. |
-| "Nothing matches" in a picker | No object has that name, or the list could not be read: a picker does not tell the two apart. Secrets, KMS keys and scheduler jobs are searched only among the first 100 listed; type the full name of any other. |
+| "Nothing matches" in a picker | No object has that name, or the list could not be read: a picker does not tell the two apart. Secrets and KMS keys are searched only among the first 100 listed; type the full name of any other. |
 | A coloured message at the lower right | The result of an action. It disappears after a few seconds, and at most three are shown. |
 | "Connection Error" with **Retry** | The page could not start. Select **Retry**. |

@@ -69,7 +69,7 @@ separate prompt window shows no placeholder.
 
 Working, Waiting and Idle come from the turn events the server records, not from timers. Transcripts
 without turn events fall back to the tool and answer events. A failed stream gives Disconnected, not
-Idle.
+Idle. A stream that ends without an error leaves the last state on the page.
 
 ## Presence
 
@@ -87,6 +87,8 @@ presence request, so an operator whose joined event is not loaded is not shown.
 ## Not done here
 
 - The desktop transport of the SDK does not move a session to another account. It refuses the call.
-- The stream is not reopened by itself after a failure.
+- The stream is not reopened by itself after it fails or ends.
+- A `closed` event, or `/close`, does not change the status on the open page.
+- Live events do not reach the client on the desktop.
 - `/clear` changes only the view. It deletes nothing on the server. It also stops the loading of older
   events until the session is opened again.

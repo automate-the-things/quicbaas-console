@@ -28,14 +28,15 @@ AGENTS.md mirrors it: change both in one commit.
 # quicbaas-console
 
 The web UI and desktop GUI front end of go-quicbaas (Svelte 5, Vite,
-TypeScript). The sources are owned here; go-quicbaas embeds and serves the
-built `dist/`. The paths are the ones go-quicbaas uses (README.md, Provenance).
+TypeScript). The sources are owned here; go-quicbaas will embed and serve the
+built `dist/`. The paths are the ones go-quicbaas uses (README.md, Layout).
 
 | Path | What |
 |---|---|
 | `cmd/quicbaas/frontend/` | the GUI: `src/`, vitest unit tests in `test/*.test.ts`, Playwright suites in `test/e2e/` |
 | `test/e2e/` | the dockerized Playwright harness; its Dockerfile copies go-quicbaas's Go module and `sdk/typescript`, so it builds only in a go-quicbaas source tree, not here |
 | `scripts/` | repository checks and their tests (`*.test.mjs`, `node --test`) |
+| `docs/` | the specification (`SPEC.md`) and one folder per feature that needs more than its SPEC row |
 
 ## Build and test
 
@@ -91,6 +92,8 @@ SDK (handbook `gui-projects.md` §4):
 
 - `go-quicbaas-svelte-security-<version>.tgz` and its `.sha256`: `npm pack` of
   `@quicbaas/svelte-security`, built, its `version` the release's.
+- The Linux server built with the `rest` tag: without it the server has no
+  REST API, login or readiness path, so the browser tests cannot run.
 
 Then, in one change:
 

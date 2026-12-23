@@ -38,9 +38,12 @@ To use another server from a browser, open that server's address.
 
 ## What differs on the desktop
 
-- Deploying a fleet node over SSH is offered only there; see [agent-fleet](../agent-fleet/user.md).
+- The Fleet screen shows **Deploy node** only there, but deploying does not work yet; see [agent-fleet](../agent-fleet/user.md).
 - There is no sign-in at start.
-- These screens show an error there, because the desktop application does not provide their functions: Projects, Accounts, KV Store, Vectors, Time-Series, Objects, RAG, Embeddings, Messaging, Scheduler, IAM, KMS, Secrets, Certificates, Trust, Crypto Console, Dynamic Secrets, SSH Keys, Barrier, Ceremony, Cluster, Nodes and Backup. Use a browser for them.
+- Live events of jobs and sessions do not arrive there. Open the page again to see the current state.
+- These screens show an error there, because the desktop application does not provide their functions: Workflows, Projects, Accounts, KV Store, Vectors, Time-Series, Objects, RAG, Embeddings, Messaging, Scheduler, IAM, KMS, Secrets, Certificates, Trust, Crypto Console, Dynamic Secrets, SSH Keys, Barrier, Ceremony, Cluster, Nodes and Backup. Use a browser for them.
+- Fleet and Tasks open there, but creating, claiming, completing, deleting and decomposing tasks fail, and so
+  do registering, removing, disabling and enabling fleet nodes.
 - Tenant Barrier lists no tenant there. Bootstrap, and the Daemon check and version on Overview, may be unavailable. Use a browser for them too.
 
 ## Troubleshooting

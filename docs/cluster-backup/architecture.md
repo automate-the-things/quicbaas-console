@@ -49,6 +49,6 @@ One user therefore never sees nodes that were loaded for another.
 
 ## What it does not do
 
-- It does not prevent an overlap between tabs, users or clients. The guard covers one tab, and a reload clears it. Only the server can prevent that overlap.
+- It does not prevent an overlap between tabs, users or clients. The guard covers one tab, and a reload clears it.
 - It does not show the node's health field, because the server fills it from Raft membership and not from a liveness check.
 - It does not add or remove nodes.

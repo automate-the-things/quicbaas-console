@@ -7,7 +7,8 @@ The barrier encrypts the server's stored data. While it is sealed, data operatio
 tenant can have a barrier of its own as well. A ceremony gives the shares of the key to several
 officers, so that no single person can unseal the server.
 
-[architecture.md](architecture.md) explains the difference between the two barriers.
+The system barrier covers the whole server, while a tenant's barrier covers only that tenant and can be
+changed only by its own administrators.
 
 ## Before you start
 
@@ -16,7 +17,7 @@ officers, so that no single person can unseal the server.
   functions, and the calls fail there.
 - The system barrier must be enabled in the server's configuration (`barrier.enabled: true` or
   `QUICBAAS_BARRIER_ENABLED=true`).
-- For a Shamir system barrier, enroll the officers first.
+- A Shamir system barrier is created outside the console: see [below](#initialize-a-shamir-system-barrier).
 
 ## Screens
 
@@ -26,36 +27,52 @@ officers, so that no single person can unseal the server.
 | Tenant Barrier | `#/tenant-barrier` |
 | Ceremony | `#/ceremony` |
 
-## Unseal the server
+## First run: unseal the server
 
-Open **Barrier**. The badge shows the strategy and whether the barrier is sealed.
+1. Open **Barrier**. The badge shows the strategy and whether the barrier is sealed. If it is not sealed,
+   there is nothing to do.
+2. For a Shamir barrier, check that **Initialized** shows "Yes". If it shows "No",
+   [initialize the barrier](#initialize-a-shamir-system-barrier) first.
+3. Find your strategy in the table below and do what it says.
+4. Choose **Refresh**. The badge now shows the barrier as unsealed.
 
 | Strategy | What to do |
 |---|---|
-| Software | Enter the password in **Unseal password**. If the server does not accept it, unseal the barrier outside the console |
+| Software | **Unseal password** does not work yet: the server refuses it. Run `quicbaas barrier unseal --passphrase-stdin` on the server's command line |
 | Shamir | Each officer enters a share until the threshold is reached |
-| TPM 2.0, PKCS#11 or a cloud or Vault KMS | Nothing. The server unseals itself |
+| TPM 2.0, PKCS#11 or a cloud or Vault KMS | Nothing on this screen. Ask the server's operator whether your server supports the strategy |
 | Disabled | Nothing. Data is not encrypted at rest |
 
 This screen has no control to seal the barrier.
 
 ## Initialize a Shamir system barrier
 
-1. Set the **Threshold** (2) and the **Total shares** (3). The threshold must not be greater than the
-   total.
-2. Choose **Initialize Shamir barrier**.
+Do not use **Initialize Shamir barrier** on this screen: go-quicbaas v0.16.30-alpha and later do not
+have the call behind it. Set the barrier up on the server's command line:
 
-Each share is sealed to one enrolled officer. The screen shows how many shares were made and never shows
-a share. Each officer claims their own.
+1. Run `quicbaasd init --barrier-strategy shamir --shares 5 --threshold 3` with your own numbers. This
+   records them and creates no barrier yet.
+2. Start the server with `quicbaasd start`. It starts sealed.
+3. Register each officer with `quicbaas init officer register`.
+4. Run the ceremony with `quicbaas init initialize`. It seals one share to each officer.
+5. Each officer claims their certificate and share with `quicbaas init claim-cert` and
+   `quicbaas init claim-share`.
+
+Then unseal the server as described above. All options are in go-quicbaas's `docs/bootstrap/cli.md`.
 
 ## Protect one tenant
+
+Sign in as an administrator of that tenant: the server lets you change only the barrier of your own
+tenant, although the screen offers the actions for every tenant in the list.
 
 1. Open **Tenant Barrier** and choose the **Tenant**. The first tenant in the list is preselected, so
    check it before you act.
 2. If the barrier is not initialized, choose a strategy: none, passphrase or shamir.
-3. With shamir, the shares are shown once. From the moment you start until every share is
-   saved, stay on the page and do not use another control on it, such as **Tenant** or **Refresh**.
-   Then dismiss the panel. The shares cannot be shown again.
+
+Do not choose shamir here unless your officers already have a way to claim their shares outside the
+console. The server seals each share to an officer and sends only the counts, and the console has no control
+to claim a share of a tenant's barrier. The screen still asks you to store the shares and then shows an error
+or an empty panel. The barrier exists at that point: reload the page to see its state.
 
 To unseal, enter the passphrase, or shares until the threshold is reached. **Seal** seals the tenant's
 barrier at once, with no confirmation. It is offered for an initialized, unsealed barrier whose strategy is
@@ -65,7 +82,8 @@ Neither a lost passphrase nor lost shares can be recovered from the console.
 
 ## Run a ceremony
 
-- **Pending Officers** lists the officers and their state. **Refresh** reloads it.
+- **Pending Officers** is always empty with the current server, so it does not tell you whether officers
+  are enrolled. **Refresh** reloads it.
 - **Enroll External Officer** takes a **Username**, a **Kind** (cert or pubkey), a **Share index**, an
   **Auth factor** and the certificate or public key, pasted or uploaded. All fields are required; the
   form says so when one is missing.

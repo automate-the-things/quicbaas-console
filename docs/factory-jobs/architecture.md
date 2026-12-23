@@ -52,8 +52,8 @@ All server calls go through the SDK client.
 - A failed stream stays recorded as failed and is not reopened by itself. The page says that it no longer
   refreshes and offers **Reconnect**. The record is dropped when the job is no longer followed and its page is
   closed.
-- The desktop transport of the SDK does not report that a running stream broke, so the notice may be missing
-  there.
+- On the desktop, live events do not reach the console: the application sends them under another event name than
+  the SDK listens for. No notice appears.
 - All streams close when the shell unmounts.
 - The live event list keeps the newest 500 events.
 
@@ -71,8 +71,9 @@ that were read less than 15 seconds ago.
 
 ## Late answers
 
-An answer for a job or tenant that is no longer selected is discarded. A failed read of the tasks, the inbox
-or the spend is shown as a failure. A failed background read of the jobs, fleet nodes or sessions shows no
+An answer for a job or tenant that is no longer selected is discarded. A failed read of the tasks or the
+spend is shown as a failure. A failed read of the inbox gives only a notification; if nothing was read before, the
+screen then shows the empty text. A failed background read of the jobs, fleet nodes or sessions shows no
 message: the last data stays and the next poll tries again. Spend is never shown as zero because it could not
 be read.
 

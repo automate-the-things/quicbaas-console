@@ -22,29 +22,37 @@ generate short-lived credentials from a role and tracks each one as a lease.
 | Secrets | `#/secrets` |
 | Dynamic Secrets | `#/dynamic-secrets` |
 
-## Store and read a secret
+## First run: store and read a secret
 
 1. On **Secrets**, choose **+ Store Secret**.
-2. Enter a **Path** and the **Data (JSON)**. Both are checked before anything is sent.
-3. Choose **Store**.
+2. Enter a **Path**, for example `app/database/password`.
+3. Enter the **Data (JSON)**, for example `{"value": "my-secret"}`. The path and the JSON are checked before
+   anything is sent.
+4. Choose **Store**. The dialog closes and the secret appears in the list.
+5. In its row, choose **Fetch**. **Secret Value** shows the data you stored.
+6. Choose **Close**.
+
+## Manage secrets
 
 | Row action | Effect |
 |---|---|
 | **Fetch** | Shows the current value as JSON in **Secret Value** |
-| **Versions** | Lists the versions with their creation, creator and expiry. It cannot show an old value |
-| **Rotate** | Asks **Rotate Secret?** and creates a new version. It does not ask for a new value |
-| **Delete** | Asks for confirmation and removes all versions |
+| **Versions** | Lists the versions with their creation and creator. It cannot show an old value |
+| **Rotate** | Does not work today: it sends no new value, so the server refuses it. To make a new version, choose **+ Store Secret** and store the new value under the same path |
+| **Delete** | Asks for confirmation, then deletes the secret |
 
-The list shows up to 200 secrets.
+The list shows up to 200 secrets and does not say when there are more.
 
 ## Create a role for dynamic secrets
 
 1. On **Dynamic Secrets**, choose **Create Role**.
-2. Enter a **Name** and a **Generator Type**, for example `postgres` or `api-key`. The type is free
-   text; the console does not check it.
+2. Enter a **Name**, and `credential` as the **Generator Type**. It is the only type the current server
+   accepts, and only when its credential service is available. The examples in the field, `postgres` and
+   `api-key`, are refused.
 3. Set **Default TTL** (1h) and **Max TTL** (24h).
 4. Enter the **Config** as one `KEY=VALUE` per line. A line in another form is skipped without a
-   message, so check each line.
+   message, so check each line. The type `credential` takes `length` (16 to 1024, 32 by default) and
+   `encoding` (`base64` or `hex`).
 5. Choose **Create**.
 
 A role cannot be edited. Delete it and create it again. Deleting a role leaves its leases in place.
@@ -64,7 +72,7 @@ A role cannot be edited. Delete it and create it again. Deleting a role leaves i
 
 **Active Leases** lists each lease with its path, TTL, expiry and renewals.
 
-- **Renew** extends the lease, with an optional increment. It is disabled for a lease that cannot be
+- **Renew** extends the lease, with an optional increment, up to the role's maximum TTL and ten times. It is disabled for a lease that cannot be
   renewed.
 - **Revoke** asks **Revoke Lease?** The credential stops working and the lease cannot be restored.
 

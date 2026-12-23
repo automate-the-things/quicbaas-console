@@ -21,7 +21,7 @@ Several tabs share the same browser storage, and another tab can renew, replace 
 
 The status is `pending`, `authenticated` or `unauthenticated`.
 It starts as `pending`; `validateSession` asks the server.
-A refusal and an unreachable server both lead to `unauthenticated`.
+A refusal and an unreachable server both lead to `unauthenticated`, which removes the stored credentials for every tab of the browser.
 At start, a browser shows no protected screen until the server has renewed or validated the session.
 The desktop application asks for no sign-in; what it may do is decided in go-quicbaas ([desktop-gui](../desktop-gui/architecture.md)).
 
@@ -69,7 +69,7 @@ sequenceDiagram
 | Outcome | Effect |
 |---|---|
 | No answer from the network | The session stays; the next request tries again |
-| Any error status | The session ends; the sign-in page shows the server's text, if any, and the HTTP status |
+| Any error status, also a temporary one such as 503 | The session ends; the sign-in page shows the server's text, if any, and the HTTP status |
 | Accepted, but unreadable or without a token | The session ends: the frontend treats the old credential as spent |
 
 `authFetch.ts` handles a 401 that arrives anyway.

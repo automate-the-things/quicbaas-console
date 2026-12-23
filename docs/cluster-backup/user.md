@@ -7,7 +7,7 @@ Three screens, in the **Cluster** section of the sidebar, show the cluster and m
 
 | Screen | Address | Use it to |
 |---|---|---|
-| Cluster | `#/cluster` | see the mode, this node's ID and the shards |
+| Cluster | `#/cluster` | see the mode, a node ID and the shards |
 | Nodes | `#/nodes` | see the members of the cluster |
 | Backup | `#/backup` | create, verify, restore and delete backups |
 
@@ -28,7 +28,8 @@ Sorting and paging in tables are described in the [console guide](../console-she
 ## Cluster
 
 The badge shows `standalone` when the server reports no shards, and `raft` when it reports any.
-The icon beside it is named "Cluster healthy" or "Cluster not fully healthy", as the server reports.
+The icon beside it is named "Cluster healthy" as soon as the server reports a shard. It is not a health check, and
+neither is the **State** of a shard. In an outage, look at the **Leader** of each shard and at the server's log.
 
 In `raft` mode a table lists each **Shard**, its **Leader** and its **State**.
 In `standalone` mode a note gives the node count and the time of the report.
@@ -55,7 +56,7 @@ Press **Create**. It takes a full backup of this node's data; there are no optio
 ### Verify a backup
 
 Press **Verify** in its row. "Valid", the problems found, or "Invalid" appears beside the buttons.
-The result is not kept when you leave the screen.
+The result is not kept when you leave the screen. If a second verify fails, the earlier result stays, so do not rely on it then.
 
 ### Restore a backup
 
@@ -76,9 +77,7 @@ Press **Delete** in the row and confirm. This cannot be undone.
 | What you see | Meaning | What to do |
 |---|---|---|
 | An error with **Retry** on any of the three screens | The server refused or could not be read. | Read the reason, then press **Retry**. |
-| "Cluster nodes are not available over this connection" or "Backups are not available over this connection" | The current connection does not offer this area. | Open the console in a browser. |
+| An error that contains "transport does not carry" | The current connection does not offer this area. | Open the console in a browser. |
 | "No nodes reported" | The server answered with no members. | Check the server's cluster configuration. |
 | "… could not be read" beside the number of backups | The server stores more backups than it could list. | Check the server's log; the missing ones cannot be managed here. |
-| A red notification after an action | The action failed. The notification gives the reason when there is one. | Correct the cause and try again. After a failed restore, do not assume the data is unchanged. |
-
-How the Backup screen keeps operations apart is described in the [architecture](architecture.md).
+| A red notification after an action | The action failed. The notification usually shows only the HTTP status and is gone after a few seconds. | Look for the reason in the server's log, then try again. A failed restore may already have written some keys. |

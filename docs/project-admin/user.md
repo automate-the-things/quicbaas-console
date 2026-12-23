@@ -19,13 +19,14 @@ page shows an error instead of the projects.
 ## Screen
 
 All of this is on `#/projects`. Menu: **Software factory**, **Projects**. Search by text or filter by
-**Dispatch**. Badges on a project mean:
+**Dispatch**. The page loads the first 25 projects and the first 25 fleet nodes, and does not say when there are
+more. Search and filters look only at those. Use another client of the server for the others. Badges on a project mean:
 
 | Badge | Meaning |
 |---|---|
 | autonomous | Issues are taken and pull requests submitted without a person |
 | parked | No new work starts |
-| unscoped | No roles are set, so every fleet node has access |
+| unscoped | No fleet node has been given a role yet. See [Give fleet nodes roles](#give-fleet-nodes-roles) |
 | A number | How many fleet nodes have a role |
 
 ## First run: create a project
@@ -50,8 +51,9 @@ Some fields are required together:
   and no two repositories may share it.
 - Each spend window needs its own name, a length above zero, and a cap in tokens, dollars or both.
 
-Project spend limits are stored with the project. The dialog states that they are not enforced yet. Use
-account or tenant limits to stop spending ([accounts-costs](../accounts-costs/user.md)).
+Project spend limits are enforced by the server (checked with 0.16.24-alpha), although the dialog still says
+they are not: a project that has reached a limit gets no new work until the window frees up. Account and
+tenant limits are described in [accounts-costs](../accounts-costs/user.md).
 
 ## Edit a project
 
@@ -90,8 +92,13 @@ only when the server runs the SDLC module.
    offered for review.
 7. Choose **Save**.
 
-Binding does not start work by itself. Turn on **Pull issues and submit pull requests on their own** under
-**Autonomous development** as well.
+The server refuses the binding unless **Sign commits made from this workspace** is on and **Git Repo URL**
+points to the same owner and repository.
+
+Saving a binding also turns on **Pull issues and submit pull requests on their own** under **Autonomous
+development**, even if you cleared it, and does so each time you save a bound project. To stop new work,
+[park the project](#park-and-resume-a-project). Also give
+[a role](#give-fleet-nodes-roles) to each fleet node that is to work in the project.
 
 To remove the binding, clear the tick and save. The project's issues are then no longer taken.
 
@@ -154,18 +161,18 @@ The play button resumes the project. Hover over the "parked" badge to see since 
 1. Choose the arrow at the left of the project to open **Agent Permissions**.
 2. Choose a role for a node under **Change Role**: `lead`, `worker`, `observer` or `denied`.
 
-The change is saved at once. While no node has a role, every node has access. The first role you set
-limits the project to the nodes listed. The button under **Revoke** sets a node to `denied`.
+The change is saved at once. Give `worker` or `lead` to each node that is to take the project's jobs. The button under **Revoke** sets a node to `denied`.
 
 ## Delete a project
 
 Choose the bin button, then **Delete**. The project and its roles are removed for good.
+The server refuses to delete a bound project, so [remove the binding](#bind-a-project-to-its-repository) first.
 
 ## Troubleshooting
 
 | What you see | Meaning and remedy |
 |---|---|
-| "Failed to load projects:" | Projects or fleet nodes could not be read. The message gives the reason. Choose **Refresh** |
+| "Failed to load projects:" | Projects or fleet nodes could not be read. The message gives the reason. "No projects yet" beside it does not mean that there are none. Choose **Refresh** |
 | No **Issue-driven delivery (SDLC)** section | The server does not run the SDLC module, or has not answered yet |
 | "Create failed:" | The project was not created. The message gives the reason. Correct it and choose **Create** again |
 | "Update failed:" | The settings are saved in two steps, first the project, then the binding. The project part may already be saved. Correct the cause and save again |

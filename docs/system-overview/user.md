@@ -29,6 +29,8 @@ Health, uptime and the workflow count refresh every 30 seconds, cluster status e
 ## Read the counts
 
 Each tile opens its screen.
+The numbers for fleet nodes, sessions, workflows and jobs cover only the first 25 records of each kind.
+When a tile shows 25, open its screen for the full number.
 
 | Tile | Shows |
 |---|---|
@@ -46,7 +48,7 @@ There is no tile for keys or scheduled jobs; those parts appear under **Service 
 - **Cluster Status** shows the mode (`standalone` or `raft`), nodes, version and uptime. See [cluster-backup](../cluster-backup/user.md) for more.
 - **Service Health** shows Daemon, Software Factory, Storage (PebbleDB), KMS and Scheduler, each as `ok`, `degraded`, `down`, `not permitted` or `unknown`. The arrow beside Software Factory, KMS and Scheduler opens the screen of that part.
 - **Connection** shows the server's address, transport, version and uptime.
-- **Recent Jobs** and **Recent Sessions** list the latest five of each. **View all** opens the full list.
+- **Recent Jobs** and **Recent Sessions** list up to five of each, taken from the same first 25 records. **View all** opens the full list.
 
 ## Start something
 
@@ -59,6 +61,7 @@ Under **Quick Actions**:
 ## Troubleshooting
 
 One part that fails does not blank the others, except that Storage is derived from the Software Factory's answer.
+A part that never answers is different: the parts checked after it stay `unknown`, or keep their last state, until it does.
 
 | What you see | What it means |
 |---|---|
@@ -66,4 +69,5 @@ One part that fails does not blank the others, except that Storage is derived fr
 | Software Factory is `down` and Storage `unknown` | Storage health is derived from the Software Factory's answer, so without it nothing is known. |
 | KMS or Scheduler is `ok`, but its screen refuses you | A refusal counts as working here: the part answered. |
 | Dashes for mode, version or uptime | The server did not give the value. No error is shown. |
-| Workflows stays at its last number | The count could not be read. No error is shown. |
+| Workflows shows 0 or stays at its last number | The count could not be read, or you have just switched tenants: the number then follows within 30 seconds. No error is shown. |
+| Fleet nodes or Active Sessions shows 0 | There are none, or the list could not be read. Open the screen to check. |

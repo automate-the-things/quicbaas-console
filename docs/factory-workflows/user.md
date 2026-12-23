@@ -8,9 +8,25 @@ communicate, and which limits apply. The screen is **Software factory**, then **
 
 ## Before you start
 
+- Use a browser. The desktop application does not carry workflow functions.
 - Sign in ([sign-in](../sign-in/user.md)) and select the tenant that owns the workflows.
 - If the workflow ties an agent to a host, register that fleet node first
   ([agent-fleet](../agent-fleet/user.md)).
+
+## First run: create a workflow in the wizard
+
+This creates a workflow with one lead agent. [Wizard settings](#wizard-settings) explains every step.
+
+1. Choose **New Workflow**.
+2. On **Basics**, enter a **Workflow Name**, for example `my-first-workflow`. Keep the mode **Canned** and
+   choose **Continue**.
+3. On **Agents**, choose **Add Lead Agent**. Keep the role `lead`, set the **Backend** and the **Model**, and
+   choose **Continue**.
+4. On **Topology**, **Limits** and **Advanced**, keep the values and choose **Continue** each time.
+5. On **Review**, check the summary and choose **Create Workflow**.
+
+The wizard closes and the workflow is in the table. If the server refuses it, the wizard stays open and shows
+the error.
 
 ## The list
 
@@ -24,11 +40,12 @@ mode. The search box matches the name. Filter by mode or project.
 | Duplicate | Opens the wizard with a copy named `<name>-copy`, or `<name>-copy-2` and so on if that name is taken |
 | Delete | Asks "Delete workflow?", then deletes. This cannot be undone |
 
-Starting a job is described in [factory-jobs](../factory-jobs/user.md).
+Starting a job is described in [factory-jobs](../factory-jobs/user.md). Leave **Max Iterations** in that dialog
+unchanged, because the server refuses the start after an edit.
 
-## Create a workflow in the wizard
+## Wizard settings
 
-Choose **New Workflow**. The wizard has six steps. **Continue** stays disabled until the step is valid.
+The wizard has six steps. **Continue** stays disabled until the step is valid.
 
 | Step | What you set |
 |---|---|
@@ -39,7 +56,7 @@ Choose **New Workflow**. The wizard has six steps. **Continue** stays disabled u
 | Advanced | Verbosity, context size, peer messaging, file locking, vector DB, recovery |
 | Review | A summary and the **Generated YAML**; **Create Workflow** saves |
 
-**Modes**
+**Mode**
 
 - **Canned**: fixed steps. Needs an agent with the role `lead`.
 - **Constrained**: the lead agent splits the work within the defined roles. Needs an agent with the role
@@ -52,7 +69,7 @@ Choose **New Workflow**. The wizard has six steps. **Continue** stays disabled u
 - **Hybrid**: workers may advise each other; assignments still go through the lead.
 - **Peer-to-Peer**: any agent may message any other.
 
-**Workspace**
+**Workspace Isolation**
 
 - **Shared**: all agents use one directory.
 - **Worktree**: each agent gets its own git worktree.
@@ -83,11 +100,12 @@ same label when it updates.
 
 Know these limits first:
 
-- The wizard does not load every setting of a stored workflow. Saving from it empties the review criteria and
-  the vector DB triggers, sets every agent's host back to "any", and drops hooks and the text appended to an
-  agent's prompt. Set the hosts again before you save. If the workflow uses any of the others, do not save it
-  from the wizard. **Duplicate** loses the same settings in the copy.
-- Keep the name. To rename, use **Duplicate** with the new name, check the copy, then delete the old
+- The wizard does not load every setting of a stored workflow. Saving from it removes the workflow from its
+  project, empties the review criteria and the vector DB triggers, sets every agent's host back to "any",
+  and drops hooks and the text appended to an agent's prompt. Do not save a workflow from the wizard if it
+  belongs to a project or uses any of these, except hosts: those you can set again before you save.
+  **Duplicate** loses the same settings in the copy.
+- Keep the name. A changed name is refused, or changes another workflow that already has it. To rename, use **Duplicate** with the new name, check the copy, then delete the old
   workflow.
 - **Edit YAML directly in Advanced tab** closes the wizard and discards what you entered there. It opens the
   Advanced dialog with YAML, which that dialog cannot save, and with an empty name.

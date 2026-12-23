@@ -8,7 +8,7 @@ There is no password.
 
 ## Prerequisites
 
-- An account: register a new organization, or get an invitation link from your administrator. Invitations are created in [IAM](../iam-admin/user.md).
+- An account: register a new organization, or get an invitation link from your administrator. For how a user is added, see [IAM](../iam-admin/user.md).
 - A security key or another passkey device and a browser that supports WebAuthn, or a smartcard whose certificate the browser can present.
 
 ## First run
@@ -55,8 +55,11 @@ After either method you arrive at [Overview](../system-overview/user.md), not at
 ## Stay signed in, sign out
 
 The session renews by itself while you work.
-**Sign out** in the header ends it in every tab of this browser that has the console open.
-If the server cannot be reached, signing out still removes the session from the browser.
+If the server answers a renewal with an error, even a temporary one, the session ends in every tab and you have to sign in again.
+Save your input before a planned restart of the server.
+**Sign out** in the header removes the stored sign-in from this browser and opens the sign-in page.
+Other tabs of this browser that have the console open return to the sign-in page too.
+The browser does this even when the server cannot be reached.
 
 ## Troubleshooting
 

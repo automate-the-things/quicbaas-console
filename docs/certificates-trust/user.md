@@ -13,7 +13,8 @@ CA bundle.
 - Use the console in a browser. The desktop application's client does not provide most of these
   functions, and the calls fail there.
 - Table search and paging are described in [console-shell](../console-shell/user.md).
-- DANE publication needs a DANE publisher configured on the server.
+- DANE publication needs a server with a DANE publisher. The released server has none; only an application
+  that embeds the server can supply one.
 
 ## Screens
 
@@ -23,17 +24,9 @@ CA bundle.
 | Trust | `#/trust` |
 | Bootstrap | `#/bootstrap` (also **Bootstrap Wizard** on Trust) |
 
-## Find a certificate
+## First run: issue a certificate
 
-The table shows up to 200 certificates. Set **Common Name Contains**, **Include revoked** (off) and
-**Include expired** (on), then choose **Apply Filters**. An expired certificate has an "expired" badge.
-A revoked one has no badge.
-
-**CA Info** shows the CA's own subject, issuer, serial, key and validity.
-
-## Issue a certificate
-
-1. Choose **Issue Certificate**.
+1. On **Certificates**, choose **Issue Certificate**.
 2. Enter the **Common Name**. It is required.
 3. Add the DNS names, IP addresses and email addresses, separated by commas.
 4. Set **Validity (days)** (365), the usage (server, client or both), the key algorithm and the size. A
@@ -43,6 +36,16 @@ A revoked one has no badge.
 7. Save the private key with **Copy** or **Download**. It is shown once and the server does not keep it.
    A click outside the dialog also closes it. The download is one PEM file with the certificate and the
    private key: protect it.
+8. Choose **Done**. The certificate is in the table.
+
+## Find a certificate
+
+The table shows up to 200 certificates. Set **Common Name Contains**, **Include revoked** (off) and
+**Include expired** (on), then choose **Apply Filters**. An expired certificate has an "expired" badge.
+A revoked one has no badge: copy its serial number into **Check Revocation Status** to find out. The screen
+does not say when more than 200 match, so narrow the filter if a certificate is missing.
+
+**CA Info** shows the CA's own subject, issuer, serial, key and validity.
 
 ## Sign a request
 
@@ -62,10 +65,11 @@ Choose **Sign CSR**, paste the **CSR (PEM)**, set the validity and the usage, an
 ## Manage trust
 
 - **Cross-Signed Root Pool** lists the cross-signed roots; each has a **Download**.
-- **AIA Auto-Import**: paste a certificate chain and choose **Import Issuing CAs**. The screen reports
-  how many issuers were imported.
+- **AIA Auto-Import**: paste a certificate chain and choose **Import Issuing CAs**. The number that the
+  screen reports is the number of certificates you supplied, not of new issuers.
 - **DANE TLSA Publication**: enter the **DNS Name**, the **Port** (443) and the certificate, and choose
-  **Publish DANE Records**. The screen reports how many records were published.
+  **Publish DANE Records**. The screen reports how many records were published. On the released server this
+  always ends in a "not configured" error.
 
 ## Try a bootstrap method
 
@@ -90,5 +94,5 @@ can be rotated or revoked from the Barrier view; that view has no such control.
 | "No cross-signed roots configured." | The pool is empty. This is normal unless you cross-sign |
 | "Paste at least one PEM-encoded certificate." | The text holds no PEM certificate. Paste the whole chain, with its BEGIN and END lines |
 | "Certificate PEM and DNS name are required." | Fill in both fields |
-| A "not configured" error from DANE | The server has no DANE publisher |
+| A "not configured" error from DANE | The server has no DANE publisher. Trying again does not help |
 | Bootstrap reports an error | Check the URL and the pin, then try again |

@@ -58,9 +58,12 @@ try again. The session may have started and only the prompt failed.
   events. The log can then show some events twice or out of order. It updates while the agent
   answers. The conversation updates when a prompt is recorded and when a turn ends, but not while **Load more
   turns** is shown.
+- A very long conversation opens at its oldest turns. Choose **Load more turns** until it is gone to reach the newest.
+- In the desktop application, new answers do not appear by themselves. Open the session again to see them.
 
 While the session is open, the badge at the top says what the agent does: Working, Waiting, Idle or
-Disconnected. Next to it are the initials of the operators attached to the session, up to five, and the number
+Disconnected. After a server restart or a lost connection the updates stop, and the badge does not always change.
+If an answer does not come, reload the page: the server has kept it. Next to it are the initials of the operators attached to the session, up to five, and the number
 of any others. A panel shows the tenant, model, container, job and times. In a narrow window, **Info** shows
 or hides a shorter version of it, without the container.
 
@@ -82,7 +85,7 @@ with the list of valid ones. A single `/` is sent as a prompt.
 | `/status` | Shows the session ID, status, backend, model, tenant and the number of events loaded |
 | `/model` | Shows the session's model, or says that there is no override |
 | `/clear` | Clears the event log on your screen, not the conversation. The server keeps the history |
-| `/close` | Closes the session at once, without asking |
+| `/close` | Closes the session at once, without asking. The page still shows it as open until you reload |
 
 ## Move a session to another account
 
@@ -111,7 +114,7 @@ A closed session has no prompt box.
 |---|---|
 | "No backends registered." in the dialog | No backend is registered, or the list could not be read. Check **Fleet**, then open the dialog again |
 | "Session not found. It may have been closed or the ID is invalid." | No such session in this tenant, or it could not be read. The text can also appear briefly while the session loads |
-| "Live updates unavailable — the transcript may be out of date." | The live connection failed. Leave the session and open it again |
+| "Live updates unavailable — the transcript may be out of date." | The live connection failed and is not opened again by itself. Reload the page |
 | "You are not permitted to read this session's conversation." | Sign in again, or ask an administrator for access |
 | "The conversation is not available on this node right now." | The server part is unavailable. Open the session again later; **Event Log** may still load |
 | "This session's history could not be loaded." | The event log could not be read. The reason is shown below it |

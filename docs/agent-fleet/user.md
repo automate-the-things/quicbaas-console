@@ -9,18 +9,21 @@ what ran on them, and show the state of the worker image.
 ## Before you start
 
 - Sign in ([sign-in](../sign-in/user.md)) and select the tenant the nodes belong to.
-- To deploy a node over SSH, use the desktop application ([desktop-gui](../desktop-gui/user.md)). The web
-  console does not offer it.
+- To deploy a node over SSH, use the server's command line. The console cannot do it yet; see
+  [Deploy a node over SSH](#deploy-a-node-over-ssh).
 
 ## Screens
 
 | Route | What it shows |
 |---|---|
-| `#/fleet` | All nodes as cards, and the worker image. Menu: **Software factory**, **Fleet** |
+| `#/fleet` | The first 25 nodes as cards, and the worker image. Menu: **Software factory**, **Fleet** |
 | `#/fleet/<node id>` | One node |
 
 Search the cards by name, host, backend, model or status, or use the filters. Choose a card to open the
 node.
+
+In a fleet of more than 25 nodes, the screen shows 25, counts only those, and searches only those. The other
+nodes have no page here, so disable or remove them with another client of the server.
 
 ## First run: register a node
 
@@ -35,27 +38,18 @@ heartbeat is at most 90 seconds old.
 
 ## Deploy a node over SSH
 
-This is available in the desktop application only.
+This does not work from the console yet. The web console has no control for it. The desktop application shows
+**Deploy node** on the Fleet screen, but every deployment is refused before it connects to the host, with
+"agent certificate issuer is required". No field or sign-in method in the dialog changes that.
 
-1. Choose **Deploy node**.
-2. Enter **SSH user**, **SSH host**, **Server URL** and **Tenant**. All are required;
-   **Tenant** starts as your own.
-3. Choose the authentication method: **Private Key File**, **Stored SSH Key** or **Username + Password**.
-   Stored keys are described in [keys-crypto](../keys-crypto/user.md).
-4. Make sure **Trust remote host key (insecure)** is not ticked, so that the host's key is checked.
-5. Change the remaining fields if needed: **Node bind**, **Backends (CSV)**, **Local binary**, **Install dir
-   (remote)**, **Data dir (remote)**, **Supervisor**, **Wait online (s)**. At least one
-   backend is required.
-6. Choose **Deploy**. The dialog cannot be closed while it runs.
-
-The steps SSH, Upload, Start and Online are not live progress. The dialog waits at Upload until the server
-answers for the whole deployment. On success it names the host, and the node ID if the server returned one. On
-failure it shows the reason.
+Deploy with `quicbaas fleet deploy` on the server's command line instead.
 
 ## Read a node's page
 
 The page shows the node's identity, its capabilities and metrics if it reports any, and the sessions and jobs
-that ran on it. Selecting a session opens it; selecting a job does nothing. **Open in Sessions** and **Open in Jobs** open the full lists filtered to this node. See
+that ran on it. Selecting a session opens it; selecting a job does nothing.
+Do not sort the sessions by **Status** or **Last Active**: the server refuses it. **Open in Sessions** and
+**Open in Jobs** open the full lists filtered to this node. See
 [agent-sessions](../agent-sessions/user.md) and [factory-jobs](../factory-jobs/user.md).
 
 ## Disable, enable or remove a node
@@ -91,10 +85,10 @@ image before any project moves to it. This can take several minutes.
 |---|---|
 | "No nodes registered." | No node exists, or the list could not be read; the screen does not tell them apart. Choose the refresh button |
 | "No nodes match the current filter." | Clear the search or the filters |
-| "Fleet node not found or not yet loaded." | The node was removed, belongs to another tenant, or the list is still loading or could not be read. Choose **Back to Fleet** |
+| "Fleet node not found or not yet loaded." | The node was removed, belongs to another tenant, is not among the first 25, or the list is still loading or could not be read. Choose **Back to Fleet** |
 | "Failed to register node:", "Failed to remove node:", "Remove failed:", "Disable failed:", "Enable failed:" | The request failed. The message gives the reason |
 | "Metadata must be valid JSON (object)." | Correct the text in **Metadata** |
-| "No stored keys found." | Add a key, or choose another method. The same text appears when the keys cannot be read |
+| "agent certificate issuer is required" in the desktop application | Deploying from the console does not work yet. Use `quicbaas fleet deploy` on the server's command line |
 | "Metrics unavailable — no telemetry reported by this node yet." | The node reports no metrics. It can still work |
 | "The worker image refresh is not running on this node." | The refresh needs the SDLC module and a container engine on the server |
 | "Could not read the worker image status:" | The status request failed. The panel tries again by itself |
