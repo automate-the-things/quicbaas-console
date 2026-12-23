@@ -99,7 +99,7 @@ also be searched.
 |---|---|---|
 | Claim | pending | Claims the task by hand, under the name `manual` |
 | Complete | claimed or in progress | Marks the task complete |
-| Decompose | always | Asks the server to split the task into sub-tasks |
+| Decompose | always | Asks the server to split the task into sub-tasks. The request does not match the published SDK (0.16.14-alpha) yet, so it may fail |
 
 **Attempts** reads "charged / budget". The number dispatched is added when it differs from the number charged,
 and the number refunded when there is one. A stopped task carries a badge when the server recorded why, such

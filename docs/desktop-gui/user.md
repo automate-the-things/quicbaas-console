@@ -40,8 +40,8 @@ To use another server from a browser, open that server's address.
 
 - Deploying a fleet node over SSH is offered only there; see [agent-fleet](../agent-fleet/user.md).
 - There is no sign-in at start.
-- These screens show an error there, because the desktop application does not provide their functions: Projects, Accounts, KV Store, Vectors, Time-Series, Objects, RAG, Embeddings, Messaging, Scheduler, IAM, KMS, Secrets, Certificates, Trust, Crypto Console, Dynamic Secrets, Cluster, Nodes and Backup. Use a browser for them.
-- Barrier, Tenant Barrier, Ceremony and Bootstrap, and the Daemon check and version on Overview, may be unavailable there. Use a browser for them too.
+- These screens show an error there, because the desktop application does not provide their functions: Projects, Accounts, KV Store, Vectors, Time-Series, Objects, RAG, Embeddings, Messaging, Scheduler, IAM, KMS, Secrets, Certificates, Trust, Crypto Console, Dynamic Secrets, SSH Keys, Barrier, Ceremony, Cluster, Nodes and Backup. Use a browser for them.
+- Tenant Barrier lists no tenant there. Bootstrap, and the Daemon check and version on Overview, may be unavailable. Use a browser for them too.
 
 ## Troubleshooting
 
