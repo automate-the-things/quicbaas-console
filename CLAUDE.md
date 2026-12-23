@@ -22,19 +22,19 @@ target, script or build step reads it, so the build stays self-contained
 # Company Standards (AutomateTheThings)
 
 The company standards are the handbook's (`../handbook/`); this file holds
-only what is particular to this repository.
+only what is particular to this repository. CLAUDE.md is canonical and
+AGENTS.md mirrors it: change both in one commit.
 
 # quicbaas-console
 
 The web UI and desktop GUI front end of go-quicbaas (Svelte 5, Vite,
-TypeScript), imported at the paths it has in go-quicbaas (README.md,
-Provenance), so a change written there applies here unchanged.
+TypeScript). The sources are owned here; go-quicbaas embeds and serves the
+built `dist/`. The paths are the ones go-quicbaas uses (README.md, Provenance).
 
 | Path | What |
 |---|---|
 | `cmd/quicbaas/frontend/` | the GUI: `src/`, vitest unit tests in `test/*.test.ts`, Playwright suites in `test/e2e/` |
-| `test/e2e/` | the dockerized Playwright harness (needs a go-quicbaas server) |
-| `test/integration/gui/` | notes on the GUI integration suite |
+| `test/e2e/` | the dockerized Playwright harness; its Dockerfile copies go-quicbaas's Go module and `sdk/typescript`, so it builds only in a go-quicbaas source tree, not here |
 | `scripts/` | repository checks and their tests (`*.test.mjs`, `node --test`) |
 
 ## Build and test
@@ -59,7 +59,10 @@ targets run the package.json scripts: `lint` is
 `typecheck` is svelte-check held to its baseline by
 `scripts/svelte-check-baseline.mjs` (the errors the import carried: lower
 the number in package.json as they are fixed); `test` is vitest; `e2e` is
-Playwright against the core server release pinned in `scripts/core-pins.sh`.
+Playwright. `make e2e` passes the core server release pinned in
+`scripts/core-pins.sh` as `CORE_SERVER_DIR`, but `playwright.config.ts` has no
+`webServer` yet: it expects a running server at `QUICBAAS_UI_URL`. While the
+frontend is skipped, only `scripts-lint` does any work, and `make dist` fails.
 
 Node, npm and Playwright are `scripts/tool-pins.sh`'s (the template's, the
 one pin); `make deps` fails when package.json's `engines`,
@@ -76,21 +79,25 @@ build output (`node_modules/`, `dist/`). The frontend's `file:` SDK
 dependencies fail that check; they are why it is skipped, and the check
 leaves its manifests out only while it is.
 
-The SDK the frontend imports (`@quicbaas/sdk`, `@quicbaas/svelte-security`)
-is go-quicbaas's `sdk/typescript`, published in no release and on no
-registry. The frontend unit is therefore skipped in every target with the
-one reason `core-sdk-unpublished` (`WEB_SKIP.quicbaas-console` in the
+The frontend imports `@quicbaas/sdk` and `@quicbaas/svelte-security`, both
+from go-quicbaas's `sdk/typescript`. go-quicbaas releases carry the first as
+`go-quicbaas-sdk-<version>.tgz`.
+No release carries the second, so the frontend is skipped in every target with
+the one reason `core-sdk-unpublished` (`WEB_SKIP.quicbaas-console` in the
 Makefile). Nothing is vendored.
 
-What go-quicbaas must publish for the skip to go:
+What go-quicbaas must publish for the skip to go, on the same release as the
+SDK (handbook `gui-projects.md` §4):
 
-- `@quicbaas/sdk` 0.1.0 (`sdk/typescript`, `dist/` built) and
-  `@quicbaas/svelte-security` 0.1.0 (`sdk/typescript/svelte-security`, not
-  `private`), on an npm registry CI reads, or as release assets
-  `quicbaas-sdk-0.1.0.tgz` and `quicbaas-svelte-security-0.1.0.tgz` (`npm
-  pack`) with their `.sha256`.
+- `go-quicbaas-svelte-security-<version>.tgz` and its `.sha256`: `npm pack` of
+  `@quicbaas/svelte-security`, built, its `version` the release's.
 
-Then package.json takes those versions, `make lock` rewrites the lock (it
-also takes `@playwright/test` 1.66.0, the pin: until then the lock still
-holds the import's Playwright, and `npm ci` would fail on the mismatch),
-and the skip goes.
+Then, in one change:
+
+1. package.json names both packages by release asset URL at that one version,
+   with an `overrides` entry for each (`gui-projects.md` §3).
+2. `scripts/core-pins.sh` pins the server of the same release.
+3. `playwright.config.ts` starts that server from `CORE_SERVER_DIR`.
+4. The skip goes, then `make lock` rewrites the lock: `make lock` leaves a
+   skipped unit alone. It also takes `@playwright/test` 1.66.0, the pin; until
+   then the lock holds an older one and `npm ci` would fail on the mismatch.
