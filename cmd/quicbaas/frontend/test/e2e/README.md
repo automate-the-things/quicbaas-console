@@ -1,5 +1,7 @@
 # Web UI end-to-end tests
 
+> **Status: REFERENCE** · Last verified: 2026-12-23
+
 These Playwright specs drive the web UI against a real `quicbaasd`. `playwright.config.ts` defines two projects: `chromium-no-backend` runs every spec except `session_lifecycle.spec.ts`, and `chromium-acp` runs `session_lifecycle.spec.ts` only, because it needs an ACP backend.
 
 ## Coverage matrix
@@ -17,13 +19,13 @@ Flow words: render, list, create, edit, delete, detail, error (validation or fai
 | `register` | `#/register` | render, create (registration begin), error (form validation, Try again) | none | `register.spec.ts` |
 | `dashboard` | `#/`, `#/dashboard` | render, nav | error | `dashboard_layout.spec.ts`, `dashboard.spec.ts`, `light_theme_contrast.spec.ts` |
 | `orchestration` | `#/orchestration` | render, list (counts and breakdowns), nav (All jobs, Fleet) | error | `orchestrator_dashboard_view.spec.ts`, `dashboard_layout.spec.ts`, `dashboard.spec.ts`, `sidebar_nav.spec.ts` |
-| `jobs` | `#/jobs` | render, list, error (Start Job dialog validation), nav (row to detail) | create (starting a job), delete | `jobs_view.spec.ts`, `job_detail.spec.ts`, `dashboard.spec.ts`, `sidebar_nav.spec.ts` |
-| `job-detail` | `#/jobs/:id` | detail, error (unknown id), nav (breadcrumb) | edit, delete | `job_detail.spec.ts` |
+| `jobs` | `#/jobs` | render, list, error (Start Job dialog validation), nav (row to detail, only when a job exists) | create (starting a job), delete | `jobs_view.spec.ts`, `job_detail.spec.ts`, `dashboard.spec.ts`, `sidebar_nav.spec.ts` |
+| `job-detail` | `#/jobs/:id` | detail (only when a job exists), error (unknown id), nav (breadcrumb) | edit, delete | `job_detail.spec.ts` |
 | `fleet` | `#/fleet` | render, list, nav (card to detail) | create (register or deploy a node) | `fleet_actions.spec.ts`, `fleet_disable.spec.ts`, `sidebar_nav.spec.ts`, `tenant_selector_layering.spec.ts` |
 | `fleet-node` | `#/fleet/:id` | detail, edit (disable, enable), delete (remove), nav (back) | error | `fleet_actions.spec.ts`, `fleet_disable.spec.ts` |
-| `sessions` | `#/sessions` | render, list (empty state), create (spawn, ACP project only), error (Spawn dialog validation) | delete | `session_attach.spec.ts`, `session_lifecycle.spec.ts`, `sidebar_nav.spec.ts` |
+| `sessions` | `#/sessions` | render, list (empty state; session row, ACP project only), error (Spawn dialog validation) | create (spawn), delete | `session_attach.spec.ts`, `session_lifecycle.spec.ts`, `sidebar_nav.spec.ts` |
 | `session-detail` | `#/sessions/:id` | detail, edit (prompt), delete (close); ACP project only | error | `session_lifecycle.spec.ts` |
-| `tasks` | `#/tasks`, `#/tasks/` | render, list, create, edit (claim, complete), error (validation), nav (row to detail) | delete | `tasks_view.spec.ts`, `auto_spawn_task.spec.ts`, `sidebar_nav.spec.ts` |
+| `tasks` | `#/tasks`, `#/tasks/` | render, list, create, edit (claim, complete), error (validation), gated, nav (row to detail) | delete | `tasks_view.spec.ts`, `auto_spawn_task.spec.ts`, `sidebar_nav.spec.ts` |
 | `task-detail` | `#/tasks/:id` | detail (pending, parked), error (unknown id), gated, nav (back) | edit, delete | `task_detail_view.spec.ts`, `attention_view.spec.ts`, `tasks_view.spec.ts` |
 | `workflows` | `#/workflows` | render, create (wizard), delete | edit, detail, error | `workflows.spec.ts`, `workflows_create.spec.ts`, `subsystem_gating.spec.ts` |
 | `events` | `#/events`, `#/live-events` | render, list (type filter), delete (clear) | error | `events_view.spec.ts`, `dashboard.spec.ts`, `sidebar_nav.spec.ts` |
@@ -31,17 +33,17 @@ Flow words: render, list, create, edit, delete, detail, error (validation or fai
 | `kv` | `#/kv` | render, list, create (put), detail, delete | edit, error | `kv_roundtrip.spec.ts`, `data_surfaces.spec.ts`, `tenant_selector_layering.spec.ts` |
 | `vectors` | `#/vectors` | render, list, create, detail (select), delete, error (validation), gated | edit | `vectors_view.spec.ts`, `data_surfaces.spec.ts`, `subsystem_gating.spec.ts` |
 | `timeseries` | `#/timeseries` | render, list (query), create (write point), delete, error (validation), gated | edit | `timeseries_view.spec.ts`, `data_surfaces.spec.ts`, `subsystem_gating.spec.ts` |
-| `objects` | `#/objects` | render, list (prefix filter), create (upload), detail (download), delete, error | edit | `objects_view.spec.ts`, `data_surfaces.spec.ts`, `bug_regressions.spec.ts` |
+| `objects` | `#/objects` | render, list (prefix filter), create (upload), detail (download), delete, error, gated | edit | `objects_view.spec.ts`, `data_surfaces.spec.ts`, `bug_regressions.spec.ts` |
 | `rag` | `#/rag` | render, create (Ingest dialog opens) | list, create (ingest), delete, error | `ai_async_surfaces.spec.ts`, `renderer_freeze_reproducer.spec.ts` |
 | `embeddings` | `#/embeddings` | render | create (generate), error | `ai_async_surfaces.spec.ts`, `renderer_freeze_reproducer.spec.ts` |
 | `messaging` | `#/messaging` | render, list (search), create, edit (publish), delete, error (validation), gated | detail | `messaging_view.spec.ts`, `ai_async_surfaces.spec.ts` |
 | `scheduler` | `#/scheduler` | render, list (search), create, edit (pause, resume, run now), delete, error (validation), gated | detail | `scheduler_view.spec.ts`, `ai_async_surfaces.spec.ts` |
 | `iam` | `#/iam`, `#/iam/users`, `#/iam/tenants`, `#/iam/roles`, `#/iam/policies` | render, list (users, tenants, roles, policies), create (invite user), edit (assign role) | delete, error | `iam_rbac.spec.ts`, `bug_regressions.spec.ts`, `security_surfaces.spec.ts` |
-| `kms` | `#/kms` | render, list, create, delete | edit (rotate), error | `kms_roundtrip.spec.ts`, `security_surfaces.spec.ts`, `bug_regressions.spec.ts` |
+| `kms` | `#/kms` | render, list, create, delete | edit (rotate), error | `kms_roundtrip.spec.ts`, `security_surfaces.spec.ts`, `bug_regressions.spec.ts`, `renderer_freeze_reproducer.spec.ts` |
 | `secrets` | `#/secrets` | render, list (masked), create, detail (fetch), delete | edit, error | `secrets_roundtrip.spec.ts`, `security_surfaces.spec.ts` |
 | `certificates` | `#/certificates` | render, list, create (issue), delete (revoke), error (validation) | detail | `certificates_view.spec.ts` |
 | `trust` | `#/trust` | render, list (root pool), error (AIA validation), nav (bootstrap link) | create (AIA import) | `trust_view.spec.ts` |
-| `crypto` | `#/crypto` | render, create (hash, random, encrypt, decrypt), error (validation) | none | `crypto_view.spec.ts` |
+| `crypto` | `#/crypto` | render, create (hash, random, encrypt, decrypt), error (validation) | create (sign, verify, data key) | `crypto_view.spec.ts` |
 | `dynamic-secrets` | `#/dynamic-secrets` | render, create (role or refusal), delete (role), error (validation) | list (leases), edit | `dynamic_secrets_view.spec.ts` |
 | `barrier` | `#/barrier`, `#/seal` | render, detail (status matched to the daemon's barrier status), nav (#/seal alias) | edit (unseal; the shared e2e daemon is already unsealed), error | `barrier.spec.ts`, `security_surfaces.spec.ts`, `tenant_barrier.spec.ts` |
 | `tenant-barrier` | `#/tenant-barrier` | render, detail (status), create (init), nav | error | `tenant_barrier.spec.ts` |
@@ -49,7 +51,7 @@ Flow words: render, list, create, edit, delete, detail, error (validation or fai
 | `bootstrap` | `#/bootstrap` | render, create (submit request sent to the daemon), nav | error | `bootstrap.spec.ts`, `security_surfaces.spec.ts`, `trust_view.spec.ts` |
 | `ssh-keys` | `#/ssh-keys`, `#/sshkeys` | render, list, create (generate), delete, detail (known hosts) | create (import), error | `ssh_generate.spec.ts`, `ssh_keys.spec.ts` |
 | `inference` | `#/inference` | render, error (prompt validation); nothing is sent | create (run inference) | `inference_view.spec.ts`, `inference_no_provider.spec.ts` |
-| `projects` | `#/projects` | render, list (search, no-match), create (dialog, validation, saved project), edit (description, park, resume), delete (after the confirm dialog) | error (a server-refused create or update) | `projects.spec.ts`, `projects_crud.spec.ts`, `ref_picker_ssh_key.spec.ts`, `ref_picker_secret_create.spec.ts` |
+| `projects` | `#/projects` | render, list (search, no-match), create (dialog, validation, saved project), edit (description, park, resume), delete (after the confirm dialog), nav (sidebar) | error (a server-refused create or update) | `projects.spec.ts`, `projects_crud.spec.ts`, `ref_picker_ssh_key.spec.ts`, `ref_picker_secret_create.spec.ts`, `sidebar_nav.spec.ts` |
 | `accounts` | `#/accounts` | render, list (search), create, edit (set default, revoke), detail (usage), delete, error (validation) | none | `accounts_view.spec.ts` |
 | `attention` | `#/attention` | render, list (filter), edit (answer, close), error (validation), nav (to task) | none | `attention_view.spec.ts` |
 | `cluster` | `#/cluster` | render, detail (mode, node, shards) | error | `cluster_view.spec.ts`, `bug_regressions.spec.ts`, `light_theme_contrast.spec.ts` |

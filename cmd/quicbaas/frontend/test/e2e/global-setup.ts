@@ -6,14 +6,16 @@
  * bypass, so the session is always earned by a real passkey ceremony; the two
  * supported ways of getting one differ only in how the passkey comes to exist.
  *
- *   FIRST-BOOT ADMIN (default, `make test-e2e`) — a freshly built daemon on a
+ *   FIRST-BOOT ADMIN (default) — a freshly built daemon on a
  *   scratch data dir prints a one-time invite URL. Walk it: activate a passkey
  *   for `admin` through the invite UI, then sign in.
  *
- *   LIVE TENANT USER (`make test-e2e-live`) — a long-lived node, an account that
+ *   LIVE TENANT USER — a long-lived node, an account that
  *   already exists, and no invite left to walk. Enrol a passkey for that user
  *   with an admin client certificate (fixtures/live_tenant.ts), then sign in as
- *   them. Selected by QUICBAAS_E2E_TENANT + QUICBAAS_E2E_USER_EMAIL.
+ *   them. Selected by setting QUICBAAS_E2E_TENANT, QUICBAAS_E2E_USER_EMAIL,
+ *   QUICBAAS_E2E_ADMIN_CERT, QUICBAAS_E2E_ADMIN_KEY and QUICBAAS_E2E_CA; setting
+ *   only some of them is an error.
  *
  * Both paths attach the same CDP virtual authenticator, finish through the same
  * unified sign-in ceremony (POST /api/v1/auth/login/{begin,finish}, type=fido2),

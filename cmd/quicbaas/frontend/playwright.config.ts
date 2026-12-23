@@ -6,21 +6,21 @@ import { chromiumLaunchOptions } from './test/e2e/fixtures/browser.ts';
 //
 // Two projects are defined:
 //
-//   chromium-no-backend  (default)
+//   chromium-no-backend
 //     Runs every spec EXCEPT session_lifecycle.spec.ts.
 //     Works against the daemon started with --embedded-fleet-node --embedded-fleet-node-backend ollama.
 //     Expected result: 0 skipped, 0 failed.
-//     Invoked by: make test-e2e
+//     Run by: npx playwright test --project=chromium-no-backend
 //
 //   chromium-acp
 //     Runs ONLY session_lifecycle.spec.ts.
 //     Requires an ACP backend (claude / codex / opencode) on PATH and
 //     QUICBAAS_E2E_BACKEND=acp set in the environment.
-//     Invoked by: make test-e2e-acp
+//     Run by: npx playwright test --project=chromium-acp
 //
-// Override the base URL via QUICBAAS_UI_URL. Both projects also run unchanged
-// against an already-running node as an existing tenant user — see
-// test/e2e/global-setup.ts and `make test-e2e-live`.
+// Without --project, Playwright runs both. Override the base URL via
+// QUICBAAS_UI_URL. Both projects also run unchanged against an already-running
+// node as an existing tenant user — see test/e2e/global-setup.ts.
 export default defineConfig({
   testDir: './test/e2e',
   // global-setup mints a real session against the live daemon — first-boot
@@ -50,7 +50,7 @@ export default defineConfig({
   },
   projects: [
     {
-      // Default project: all specs except the ACP lifecycle suite.
+      // All specs except the ACP lifecycle suite.
       name: 'chromium-no-backend',
       use: { ...devices['Desktop Chrome'], storageState: ADMIN_STORAGE_STATE },
       testIgnore: ['**/session_lifecycle.spec.ts'],

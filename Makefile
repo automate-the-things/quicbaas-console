@@ -15,10 +15,11 @@ WEB_NAME = quicbaas-console
 WEB_UNITS = cmd/quicbaas/frontend:quicbaas-console
 
 # The frontend depends on @quicbaas/sdk and @quicbaas/svelte-security
-# (go-quicbaas sdk/typescript), which go-quicbaas publishes in no release and
-# on no registry; its lock still names them as file:../../../sdk/typescript.
-# When go-quicbaas publishes them, package.json takes the released packages,
-# `make lock` rewrites the lock, and this skip goes (CLAUDE.md, Dependencies).
+# (go-quicbaas sdk/typescript). go-quicbaas releases carry the first; no
+# release carries the second. package.json and the lock still name both by
+# file: paths into a go-quicbaas source tree. When a release carries both,
+# package.json takes the released packages, this skip goes, and `make lock`
+# rewrites the lock (CLAUDE.md, Dependencies).
 WEB_SKIP.quicbaas-console := core-sdk-unpublished
 
 include build/web.mk
