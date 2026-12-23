@@ -1,0 +1,84 @@
+# Sign-in user guide
+
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> Conflicts with this document are defects. Fix them here first.
+
+You sign in with a passkey or with a PIV smartcard.
+There is no password.
+
+## Prerequisites
+
+- An account: register a new organization, or get an invitation link from your administrator. Invitations are created in [IAM](../iam-admin/user.md).
+- A security key or another passkey device and a browser that supports WebAuthn, or a smartcard whose certificate the browser can present.
+
+## First run
+
+### Register a new organization
+
+No button leads to registration. Open `#/register`.
+
+1. On "Create your organization", fill in **Organization name**, **Your display name** and **Email address**.
+2. Choose the **Tenant isolation**: **Keyspace**, the default, or **Barrier**. The form explains both. For the second, see [barrier-ceremony](../barrier-ceremony/user.md).
+3. Select **Create account** and touch your security key when the browser asks.
+
+The page then shows one of these:
+
+| Result | Next step |
+|---|---|
+| "Account created!" | You are signed in, and Overview opens after a moment. |
+| "Awaiting approval" | An administrator must approve the account first. |
+| "Check your email" | Follow the message you were sent. |
+
+### Accept an invitation
+
+1. Open the link you were given. Its address is `#/invite/<tenant>/<token>`. "Activate Your Account" shows when the invitation expires, and your name and email address if the invitation has them.
+2. If both methods are offered, choose **FIDO2 / WebAuthn** or **PIV Certificate**.
+3. For a passkey, select **Register Security Key / Passkey** and follow the browser. For PIV, paste the certificate into **PIV Certificate (PEM)** and select **Activate with PIV Certificate**.
+4. Select **Go to Login** and sign in. Activation does not sign you in.
+
+## Sign in with a passkey
+
+1. Open `#/login`, or any screen without a session.
+2. Select **Sign in with passkey**.
+3. Enter your **Organization** and **Email address**. The organization starts as `system`, or as the one you last signed in to with a passkey from this browser.
+4. Select **Authenticate** and use your key within 60 seconds.
+
+## Sign in with a smartcard
+
+1. Insert the card and open `#/login`.
+2. Select **Sign in with smartcard** and choose the certificate when the browser asks.
+
+The **Organization** field is not used for this method.
+
+After either method you arrive at [Overview](../system-overview/user.md), not at the screen you first asked for.
+
+## Stay signed in, sign out
+
+The session renews by itself while you work.
+**Sign out** in the header ends it in every tab of this browser that has the console open.
+If the server cannot be reached, signing out still removes the session from the browser.
+
+## Troubleshooting
+
+When a session ends by itself, the sign-in page shows the reason, for example "Your session is no longer valid. Please sign in again."
+
+| Message on the sign-in page | What to do |
+|---|---|
+| "Sign-in failed. Check your organization and email address, then try again." | The sign-in did not succeed. The page does not say why. |
+| "No passkey is enrolled for this account in this organization." | Check the organization, or ask your administrator for an invitation. |
+| "Your security key did not respond. Check that it is connected, then try again." | Reconnect the key and select **Try again**. |
+| "Authentication declined or canceled. Try again with your hardware key." | The browser's prompt was closed or declined. |
+| "PIV smartcard login is not enabled on this server. Contact your admin." | Use a passkey. |
+| "Your smartcard isn't recognized." | The server did not accept the certificate. Ask your administrator whether it is enrolled. |
+| "No matching PIV identity." | Insert the card, then try again. |
+| "Can't reach the server right now." | Try again when the server is back. |
+| "Your session could not be confirmed. Please sign in again." | The server did not answer, or answered with an error, when the session was checked. Sign in when it is back. |
+
+| Message while registering or activating | What to do |
+|---|---|
+| "Self-service registration is not enabled on this server. Ask your admin for an invite." | Ask for an invitation. |
+| "Can't reach the authenticator right now. Make sure your security key is connected." | Connect the key, then try again. |
+| "Credential creation was declined or cancelled. Try again with your hardware key." | Shown while registering. Select **Try again**. The form keeps what you typed. |
+| "This invite link may have expired or already been used." | The invitation could not be loaded. The message above this one gives the reason. If the invitation is no longer valid, ask for a new one. |
+| "Your browser does not support WebAuthn. Use a modern browser or switch to PIV activation." | Do one of the two. |
+| "No supported authentication method available for this invite." | Ask your administrator for an invitation with another method. |
