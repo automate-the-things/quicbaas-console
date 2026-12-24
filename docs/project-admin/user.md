@@ -51,7 +51,7 @@ Some fields are required together:
   and no two repositories may share it.
 - Each spend window needs its own name, a length above zero, and a cap in tokens, dollars or both.
 
-Project spend limits are enforced by the server (checked with 0.16.24-alpha), although the dialog still says
+Project spend limits are enforced by the server (checked with 0.16.43-alpha), although the dialog still says
 they are not: a project that has reached a limit gets no new work until the window frees up. Account and
 tenant limits are described in [accounts-costs](../accounts-costs/user.md).
 
@@ -139,8 +139,10 @@ not a result yet.
 
 - **Re-check** reads the state again. It changes nothing.
 - **Provision** changes the repository: it adds missing webhooks and labels, and repairs webhooks that are
-  inactive or miss events. It is offered only when it can fix a finding. Findings marked "manual" must be
-  fixed in the repository.
+  inactive or miss events. It is offered only when it can fix a finding. A finding marked "manual" must be
+  fixed by hand, as its "Fix:" text says. Most are fixed in the repository. `hooks_unset`, which only a
+  project with the `ai-native` profile can get, is fixed in the binding: this form has no fields for the
+  hook settings, so set them with another client of the server.
 
 ### File an issue
 

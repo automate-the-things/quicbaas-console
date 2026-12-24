@@ -1,6 +1,6 @@
 # Barrier and ceremony: user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-24
 > Conflicts with this document are defects. Fix them here first.
 
 The barrier encrypts the server's stored data. While it is sealed, data operations do not run. Each
@@ -15,8 +15,10 @@ changed only by its own administrators.
 - Sign in ([sign-in](../sign-in/user.md)).
 - Use the console in a browser. The desktop application's client does not provide most of these
   functions, and the calls fail there.
-- The system barrier must be enabled in the server's configuration (`barrier.enabled: true` or
-  `QUICBAAS_BARRIER_ENABLED=true`).
+- Sealing must be enabled in the server's configuration (`seal.enabled: true` or
+  `QUICBAAS_SEAL_ENABLED=true`). It is off by default.
+- A server that starts sealed does not serve the console and accepts no sign-in until it is unsealed.
+  Unseal it on its own command line.
 - A Shamir system barrier is created outside the console: see [below](#initialize-a-shamir-system-barrier).
 
 ## Screens
@@ -29,18 +31,25 @@ changed only by its own administrators.
 
 ## First run: unseal the server
 
+If the console does not open because the server started sealed, start at step 2 and use the server's command
+line. `quicbaas barrier status` shows the state there, and **Initialized At** once the barrier is
+initialized.
+
 1. Open **Barrier**. The badge shows the strategy and whether the barrier is sealed. If it is not sealed,
    there is nothing to do.
-2. For a Shamir barrier, check that **Initialized** shows "Yes". If it shows "No",
-   [initialize the barrier](#initialize-a-shamir-system-barrier) first.
+2. Check that the barrier is initialized: **Initialized** shows "Yes". If it is not, initialize a Shamir
+   barrier [as described below](#initialize-a-shamir-system-barrier), and a software barrier with
+   `quicbaas barrier init --barrier-strategy passphrase --passphrase-stdin`.
 3. Find your strategy in the table below and do what it says.
-4. Choose **Refresh**. The badge now shows the barrier as unsealed.
+4. Choose **Refresh**, or open the console if it did not open before. The badge now shows the barrier as
+   unsealed.
 
 | Strategy | What to do |
 |---|---|
-| Software | **Unseal password** does not work yet: the server refuses it. Run `quicbaas barrier unseal --passphrase-stdin` on the server's command line |
-| Shamir | Each officer enters a share until the threshold is reached |
-| TPM 2.0, PKCS#11 or a cloud or Vault KMS | Nothing on this screen. Ask the server's operator whether your server supports the strategy |
+| Software | **Unseal password** does not work yet: the server refuses it. Run `quicbaas barrier unseal --passphrase-stdin` on the server's command line, after each restart |
+| Shamir | Each officer enters a share until the threshold is reached. If the console does not open, submit the shares with `quicbaas barrier unseal-shares` on the server's command line |
+| TPM 2.0 | Nothing. The server unseals itself when it starts |
+| PKCS#11 or a cloud or Vault KMS | Nothing on this screen. The server unseals itself if it was built with support for the strategy; the released server is not. Ask the server's operator |
 | Disabled | Nothing. Data is not encrypted at rest |
 
 This screen has no control to seal the barrier.
@@ -58,7 +67,8 @@ have the call behind it. Set the barrier up on the server's command line:
 5. Each officer claims their certificate and share with `quicbaas init claim-cert` and
    `quicbaas init claim-share`.
 
-Then unseal the server as described above. All options are in go-quicbaas's `docs/bootstrap/cli.md`.
+Then unseal the server on its command line with `quicbaas barrier unseal-shares`. All
+options are in go-quicbaas's `docs/bootstrap/cli.md`.
 
 ## Protect one tenant
 
@@ -100,7 +110,7 @@ The claim forms complete a claim; they do not run one from start to finish:
 
 | What you see | What to do |
 |---|---|
-| "Barrier subsystem is not enabled." | Enable it in the server's configuration |
+| "Barrier subsystem is not enabled." | The server's barrier service is not ready. Wait, then choose **Refresh**. To turn sealing on, set `seal.enabled: true` in the server's configuration |
 | "Encryption is disabled." | The strategy is disabled. Data is stored unencrypted |
 | `[status] message` with **Retry** | The server refused or failed the status request |
 | "No tenants available" | There are no tenants, or the list could not be loaded; then an error with **Retry** is shown too |
