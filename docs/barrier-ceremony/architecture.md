@@ -8,9 +8,9 @@ to [go-quicbaas](https://github.com/automate-the-things/go-quicbaas).
 
 ## Problem
 
-The server has one system barrier, and each tenant may have its own. They differ in who holds the key
-material and in how it reaches that person. The console must drive both, and the ceremony that gives out
-the system barrier's shares, without mixing them up.
+The server has one system barrier, and each tenant may have its own. They are reached through
+different calls, and a tenant's barrier can be changed only from that tenant. The console must drive both,
+and the ceremony that gives out the system barrier's shares, without mixing them up.
 
 ## Shape
 
@@ -35,7 +35,6 @@ the system barrier's shares, without mixing them up.
 | Components that call the SDK or build URLs themselves | With the adapter, URL routing stays in the SDK and the components know nothing of the transport |
 | The shared SDK client for tenant barriers | In the desktop application that client does not provide the tenant barrier. The view builds a REST client |
 | Encoding a passphrase in each form | Initialize and unseal must encode the same text the same way. `lib/barrierCredential.ts` does it for both |
-| Reloading the status right after a tenant's Shamir initialization | The shares are returned once. They are shown and acknowledged first |
 | An error banner for a 503 from the ceremony service | The service is only inactive. The view shows an information state |
 
 ## Data flow
@@ -47,26 +46,26 @@ the system barrier's shares, without mixing them up.
    Tenant passphrases are encoded as base64 on the way.
 4. After a successful unseal, the view loads the status again.
 
-## Two rules for shares
+The Barrier view sends every unseal to the route for Shamir shares. The server refuses that for a software
+barrier, so the software form does not work yet.
 
-| | System barrier | Tenant barrier |
-|---|---|---|
-| Who gets a share | the officer it is sealed to | the operator who initializes |
-| What the browser receives at initialization | counts only | the shares in plain text, once |
-| Where they are shown | nowhere | in `ShamirSharesReveal`, once |
+## Shares
 
-- The console never shows a share of the system barrier. Initialization returns counts only, and after a
-  claim the view reports only that it worked.
-- Tenant shares live in component state only. They are not written to browser storage, a URL or a log.
-- Tenant shares cannot be fetched again. After a Shamir initialization the view does not reload the
-  status by itself; dismissing the panel reloads it. The other strategies reload it at once.
+The key ceremony creates a Shamir system barrier. Initializing a tenant's Shamir barrier returns only
+counts. In both cases each share is sealed to one officer, who claims it. The console never shows a share:
+after a claim, the Ceremony view reports only that it worked.
+
+The Tenant Barrier view does not match this yet. It still expects the shares in the reply and opens
+`ShamirSharesReveal` without any, and it does not reload the status after a Shamir initialization. It has no
+call to claim a tenant's share, because the SDK's tenant barrier client has none.
 
 ## Strategies
 
 `classifyStrategy` in each view maps the server's strategy name to one the screen knows.
 
-- The system barrier supports disabled, software, Shamir, TPM 2.0, PKCS#11 and the AWS, GCP, Azure and
-  Vault KMS. The hardware and KMS strategies unseal at boot, so they have no form.
+- The Barrier screen knows disabled, software, Shamir, TPM 2.0, PKCS#11 and the AWS, GCP, Azure and Vault
+  KMS. The hardware and KMS strategies need no operator action, so they have no form. Which ones a server
+  supports is decided in go-quicbaas.
 - The console initializes a tenant barrier as none, passphrase or Shamir.
 - The strategy of the system barrier is server configuration. The console shows it and cannot change it.
 
@@ -89,12 +88,12 @@ server's error.
 
 - The server enforces authorization, the threshold and the binding of a share to an officer. The console
   relies on the server for them.
-- The browser is trusted with a passphrase or share while the operator enters it, and with tenant shares
-  while they are shown.
+- The browser is trusted with a passphrase or share while the operator enters it.
 - The signature for a claim is made outside the console. The officer's private key never enters it.
 
 ## What it does not do
 
-- Seal the system barrier.
-- Request a claim challenge, or show claimed material.
+- Initialize or seal the system barrier. The Barrier view still has a form to initialize a Shamir barrier,
+  but go-quicbaas v0.16.30-alpha and later have no route for it.
+- Request a claim challenge, claim a share of a tenant's barrier, or show claimed material.
 - Recover, reissue or change the threshold of shares.

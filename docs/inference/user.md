@@ -25,28 +25,31 @@ Type a prompt and select **Send**.
    **Strict — fail if host offline** refuses to fall back to another node.
 3. **Model**: pick from the list, or type a name under **Override (optional)**. The override wins.
 
-Changing the backend or the node reloads the models.
+Changing the backend or the node reloads the models. Wait for the list and check **Model** before you send.
 A picked node stays picked when you change the backend, so check **Host affinity** afterwards.
 
 ## Send a prompt
 
 1. Open **System prompt** if you want to add one. It is marked "set" once it has text.
 2. Fill in **Prompt**.
-3. Leave **Stream** on to see the answer as it is written, or turn it off to get it in one piece.
+3. Turn **Stream** off if you want to see why a call fails. With it on, a call that fails on the node shows no
+   error and no answer. The answer comes in one piece either way, because the server does not send parts yet.
 4. Select **Send**.
 
-**Cancel** stops a streamed answer and keeps the text received so far.
+**Cancel** stops waiting for the answer when **Stream** is on.
 With **Stream** off, **Cancel** has no effect: the page waits for the answer.
 The desktop application always receives the answer in one piece, so **Cancel** has no effect there either.
 
 Below the answer the page shows the elapsed time, and the model and stop reason when the server reports them.
 **Copy** copies the answer, and **Clear** empties the panel.
+These calls do not appear in [Cost Tracking](../accounts-costs/user.md), and spend limits do not count them.
 
 ## Look back at earlier prompts
 
 **Session History** lists the last ten completed calls, newest first.
 Select one to see its prompt and answer.
-Cancelled and failed calls are not listed.
+Cancelled and failed calls are not listed, with one exception: a call that failed with **Stream** on appears with an
+empty answer.
 
 The list is kept only in the open page: reloading removes it, and so does **Clear all**.
 

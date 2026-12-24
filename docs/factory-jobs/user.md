@@ -33,8 +33,9 @@ the application loaded. Otherwise it opens the plain list.
 
 1. Open **Jobs** and choose **Start Job**.
 2. Enter a **Description**. It is required.
-3. Change the other fields if needed: **Tenant ID**, **Workflow Name**, **Lead Agent**, **Max
-   Iterations** (10), **Poll Interval** (2s), **Append to every session's prompt**.
+3. Change the other fields if needed: **Tenant ID**, **Workflow Name**, **Lead Agent**, **Poll Interval**
+   (2s), **Append to every session's prompt**. Leave **Max Iterations** at 10: once you edit it, the server
+   refuses the start with "invalid JSON body". Cancel the dialog and open it again if you did.
 4. Choose **Start Job**. The list shows the jobs of the active tenant only, so a job started for another
    **Tenant ID** does not appear in it.
 
@@ -53,6 +54,9 @@ stop arriving.
 
 ## Follow a job
 
+In the desktop application a job's page does not follow the job: live events do not arrive there. Open the page
+again to see the current state, or use a browser.
+
 The top of the page shows the job's states in order. The cards below depend on the kind of job:
 
 - A workflow job shows its workflow, lead model, timing and iterations.
@@ -69,7 +73,7 @@ Escalated or Readmitted.
 | Dag | The work items as a graph. Workflow jobs only |
 | Audit | The audit record |
 | Cost | Tokens, list-price equivalent, billed amount, the accounts that paid |
-| Events | The job's events that the application holds; older ones may be missing. **Events** at the top of the page opens this tab |
+| Events | The job's events that the application holds; older ones may be missing, and the tab is empty for a job that is not among the newest 25. Use **Audit** then. **Events** at the top of the page opens this tab |
 
 When a pull request exists and the job belongs to a project with reviewer profiles, the delivery section
 also offers the reviewer. Reviewers are described in [project-admin](../project-admin/user.md).
@@ -83,7 +87,8 @@ also offers the reviewer. Reviewers are described in [project-admin](../project-
 - **Readmit** appears on a job that failed or concluded. It returns the job's task to the queue at once, without
   asking. It is disabled when the server does not allow it, for example when the task has ended for good.
 
-Cancelling cannot be undone.
+Cancelling cannot be undone. After either action on the job's page, the page can keep showing the old state.
+Reload the application to see the new one.
 
 ## Work with tasks
 
@@ -99,20 +104,20 @@ also be searched.
 |---|---|---|
 | Claim | pending | Claims the task by hand, under the name `manual` |
 | Complete | claimed or in progress | Marks the task complete |
-| Decompose | always | Asks the server to split the task into sub-tasks. The request does not match the published SDK (0.16.14-alpha) yet, so it may fail |
+| Decompose | always | Asks the server to split the task into sub-tasks. Does not work yet. The request does not carry the task's text, so the server refuses it with "task description is required" |
 
 **Attempts** reads "charged / budget". The number dispatched is added when it differs from the number charged,
 and the number refunded when there is one. A stopped task carries a badge when the server recorded why, such
 as "Environment fault", "Failed on the work" or "Node lost".
 
 The list can be a table or a board. The board has no column for cancelled tasks, shows only the tasks
-already loaded, and its cards offer only **Decompose**. Cards cannot be dragged. Use the table for
+already loaded, and its cards offer only **Decompose**, which does not work yet. Cards cannot be dragged. Use the table for
 everything else.
 
 The link in the **Assigned** column opens a page that says "This feature is under development". Find the agent
 under **Fleet** instead.
 
-The task's page is for reading. It shows state, attempts, jobs, pull requests and the task's text. The
+The task's page opens only for the newest 25 tasks. The task's page is for reading. It shows state, attempts, jobs, pull requests and the task's text. The
 box "Waiting on a person" appears on a blocked or failed task. Answer a blocked task under **Needs you**.
 For a failed one, open its job and read the **Outcome** card. **Readmit** works there only if the server allows
 it. A task whose attempt budget is spent needs a larger budget and must be adopted again.
@@ -144,6 +149,8 @@ The other kinds have no action here. Repair them where they live:
 
 ## Watch live events
 
+Use a browser: in the desktop application new events do not arrive.
+
 **Live Events** follows up to ten jobs that have not ended, and the job whose page is open. Filter by type, switch **Auto-scroll**, or clear
 the list. It keeps the last 500 events in memory. When the application loads, the list is filled from the audit
 records of the loaded jobs. Those entries come back after you clear the list, the next time the jobs are read.
@@ -152,10 +159,10 @@ records of the loaded jobs. Those entries come back after you clear the list, th
 
 | What you see | Meaning and remedy |
 |---|---|
-| "Live updates unavailable. This page no longer refreshes on its own." | The job's event stream ended with an error. Choose **Reconnect**. The desktop application is not told when a stream breaks, so the message may be missing there |
+| "Live updates unavailable. This page no longer refreshes on its own." | The job's event stream ended with an error. Choose **Reconnect**. In the desktop application live updates never arrive, and no message says so |
 | "No job selected" | The job is still loading, does not exist in this tenant, or could not be read. Open it from **Jobs** |
 | `No runner named "…" is registered on this node, so its state sequence is unknown.` | The server does not know the job's runner, or the list of runners is still loading or could not be read. The rest of the page still works |
 | "No pooled account has been charged for this job." | No account is recorded as charged. If spend cannot be read, the tab shows an error, not zero |
 | "You do not have permission to view tasks: this account lacks orchestrator:status." | Ask an administrator for that permission |
-| "Task not found or not yet loaded." | The task is not in the loaded list. Choose **Reload** or **Back to Tasks** |
+| "Task not found or not yet loaded." | The task is not among the newest 25, or the list is still loading. **Reload** does not help for an older task. Choose **Back to Tasks** and find it in the table |
 | "Nothing needs you right now", after the message "Could not load the attention inbox:" | The inbox was not read. It may not be empty. Choose **Refresh** |

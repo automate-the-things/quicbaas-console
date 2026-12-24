@@ -8,7 +8,7 @@ Four screens, in the **Data** section of the sidebar, read and change stored dat
 | Screen | Address | Use it to |
 |---|---|---|
 | KV Store | `#/kv` | list, write, edit and delete JSON values by key |
-| Vectors | `#/vectors` | create, search and delete vector namespaces |
+| Vectors | `#/vectors` | create and delete vector namespaces |
 | Time-Series | `#/timeseries` | write, query, chart and delete metrics, and set their retention |
 | Objects | `#/objects` | upload, download and delete files |
 
@@ -27,7 +27,7 @@ Four screens, in the **Data** section of the sidebar, read and change stored dat
 ## KV Store
 
 Keys are grouped by entity type. **Entity type** starts as `default`; type another one and leave the field to load its keys.
-An empty field means `default`. The search box, **Filter by key…**, matches the key and the value.
+An empty field means `default`. Wait until the new keys are listed before you edit or delete: if they cannot be loaded, the old keys stay on the screen, but **Edit** and **Delete** act on the new entity type. The search box, **Filter by key…**, matches the key and the value.
 The **Preview** column shows the first 80 characters of the value.
 
 - **Store a value:** press **Put Key**, fill in **Key** and **Value (JSON)**, then press **Store**. Storing under an existing key replaces its value without a warning.
@@ -42,11 +42,11 @@ A value must be valid JSON, so plain text needs quotation marks: `"hello"`.
 **Namespaces** lists each namespace with its vector count, dimension and distance metric.
 
 - **Create a namespace:** press **New Namespace**, fill in **Namespace Name**, **Dimension** (768 unless you change it) and **Distance Metric** (`cosine`, `euclidean` or `dot_product`), then press **Create**.
-- **Search:** click a namespace, or choose it in **Namespace** under **Similarity Search**. Fill in **Text query** and **Top-K results** (10 unless you change it), then press **Search**. Each match shows its ID, its score and any metadata.
+- **Search:** does not work today. **Similarity Search** sends your text, but the server needs a vector, so it refuses every search with "query_vector is required". Search with another client that sends the vector.
 - **Delete a namespace:** press its bin button, then **Delete** in the "Delete Namespace?" dialog. All its vectors go with it, and this cannot be undone.
 
 The screen has no control to add, view or delete a single vector.
-"No results." also appears while you type a query and beside a search error, so it means "no match" only after a search that finished without an error.
+"No results." under **Similarity Search** does not mean that nothing matches.
 
 ## Time-Series
 
@@ -67,11 +67,12 @@ The answer is a chart with a table of points, a chart alone for grouped results,
 Press **Write Point**, fill in **Metric Name** and **Value**, and optionally **Tags (JSON object, optional)**, then press **Write**.
 
 Leave **Timestamp (ISO 8601)** untouched to use the time at which you opened the dialog, even if the field looks empty.
-A time you pick there is sent without a time zone, unlike the query range, so the server may refuse it or read it as another zone.
+A time you pick there is sent without a time zone, unlike the query range, so the server refuses it (#16).
 
 ### Set retention
 
-Select a metric from the list, or type its full name in **Metric**. **Retention** then shows its policy, or "No policy set".
+Select a metric from the list, or type the full name of a listed metric in **Metric**. **Retention** then shows its policy, or "No policy set".
+If an error also appears, the policy could not be read: do not save then, or you may replace a policy you cannot see. After saving, wait for the result before you select another metric.
 Fill in **Duration** in hours or days, and optionally **Resolution (seconds, optional)** and **Downsample aggregation**, then press **Save**.
 The screen can replace a policy but has no control to remove one.
 
@@ -102,4 +103,4 @@ Press the bin button beside the metric, then **Delete** in the "Delete Series?" 
 | "Copy failed — check clipboard permissions." | The browser refused access to the clipboard. | Allow it for this site. |
 
 An error in a dialog that creates or changes data stays there and keeps what you typed. An error while deleting, downloading or saving retention appears as a short notification.
-The key and object lists show one answer from the server, with no control to load more and no sign when more exist.
+The key, object and metric lists show at most the first 100 entries, with no control to load more and no sign when more exist. For objects, a longer key prefix reaches the others.

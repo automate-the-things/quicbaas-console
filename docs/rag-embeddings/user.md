@@ -8,7 +8,7 @@ Two screens, in the **AI/ML** section of the sidebar, work with retrieval and em
 | Screen | Address | Use it to |
 |---|---|---|
 | RAG | `#/rag` | run a retrieval query, and list, reindex and delete indexed documents |
-| Embeddings | `#/embeddings` | manage embedding providers, generate an embedding, and inspect or clear the cache |
+| Embeddings | `#/embeddings` | manage embedding providers, generate an embedding, and see the cache statistics |
 
 Paging, sorting and searching in tables are described in the [console guide](../console-shell/user.md).
 
@@ -42,6 +42,9 @@ The result shows the number of chunks and tokens, with "truncated" when the cont
 Under **Documents**, fill in **Namespace** and press **List**.
 The table shows the first 100 documents; the line above it gives the total. There is no control to load the rest.
 
+Both actions below always work in the namespace `default`, whichever namespace is listed, and report success even
+when nothing happened. Use them only when you listed `default`. For another namespace, use another client of the server.
+
 - **Reindex:** press the button named **Reindex document** and its number.
 - **Delete:** press the button named **Delete document** and its number. The document is deleted at once, without a confirmation.
 
@@ -63,9 +66,9 @@ Do not use it; index documents by another client of the server.
 
 - **See the details:** click the provider's name. The dialog shows its limits, address, timeout, latency, success and error counts, and the last error if there is one.
 - **Make it the default:** press the star button, or **Set as Default** in the details. The default provider has neither.
-- **Enable or disable it:** use the switch in the **Enabled** column, or **Enable** or **Disable** in the details.
+- **Disable it:** use the switch in the **Enabled** column, or **Disable** in the details. The server then refuses requests to that provider.
 
-The screen asks the server for available providers only. A provider you disable can therefore drop out of the table, and once its details are closed no control here shows it again.
+You cannot enable a provider again from this screen yet. The server still reports a disabled provider as "available", so the table does not show that it is disabled, and the switch and the button send "disable" again. Enable it with another client of the server.
 Providers cannot be added, edited or removed on this screen.
 
 ### Generate an embedding
@@ -73,10 +76,11 @@ Providers cannot be added, edited or removed on this screen.
 Fill in **Input Text**, choose a **Provider (optional)** or keep **Server default**, then press **Generate**.
 The result shows the first 8 values and how many more there are. When the server sends details with the result, it also shows the dimensions, the provider, the model and whether it came from the cache. The full vector cannot be copied or downloaded here.
 
-### Inspect and clear the cache
+### See the cache statistics
 
 **Cache Statistics** shows entries against capacity, hit rate, hits, misses, evictions and, when the server reports it, memory.
-**Clear Cache** asks "Clear Cache?"; press **Clear** to remove every entry. Cached embeddings are calculated again on next use.
+The server does not report the capacity and the evictions yet, so both show 0.
+**Clear Cache** does not remove anything today, although it reports "Cache cleared".
 
 ## Troubleshooting
 
@@ -93,8 +97,8 @@ The result shows the first 8 values and how many more there are. When the server
 | "Cache not configured" | The server answered that the embedding service is unavailable. **Clear Cache** is off. | Check the service on the server. |
 | "Cache disabled" | The service runs with its cache turned off. | Enable the cache on the server if you need it. |
 | "Input text is required." | **Input Text** is empty. | Fill it in. |
-| "Generation failed: …" in a notification | The request failed. The panel shows the same reason. | Read the reason. Try another provider. |
-| "Failed: …" after you enable, disable or choose a default provider | The change was not made. | Read the reason, then try again. |
+| "Generation failed: …" in a notification | The request failed. The panel shows the same reason. | Read the reason. The provider may be disabled, although the table shows it as "available". Try another provider. |
+| "Failed: …" after you disable a provider or choose a default | The change was not made. | Read the reason, then try again. |
 | "Failed to clear cache: …" | The request failed. | Read the reason, then try again. |
 
 A failure in the provider list does not hide the cache statistics, and the reverse.

@@ -28,6 +28,9 @@ Users, Roles and Policies belong to one tenant. The **Tenant** select chooses it
 tenant of your session. Other tenants are listed only if you may list tenants; if you may not, the
 select holds your own tenant and no error appears.
 
+Users, roles and tenants are listed only up to the first 100, also in the selects. The screen does not
+say when there are more.
+
 ## First run: add a user
 
 1. On **Users**, choose **+ Invite User**.
@@ -35,12 +38,11 @@ select holds your own tenant and no error appears.
 3. Choose the **Authentication Method**: FIDO2 / WebAuthn (the default) or PIV Certificate.
 4. Choose **Invite Expires In**: 1 hour to 7 days, 24 hours by default.
 5. Choose **Send Invite**.
-6. In **Invite Sent**, choose **Copy Invite URL** and pass the link to the person. The link works once
-   and is not shown again. A click outside the dialog also closes it.
-7. Assign a role (below). The invite dialog has no role field.
 
-If the button does not change to **Copied!**, the copy failed: select the link and copy it by hand.
-The invited person opens the link as described in [sign-in](../sign-in/user.md).
+The last step fails today with "at least one role is required": the server wants a role for every new
+user, and the dialog has no field for one. Create the user with another client of the server, name at
+least one role in the request, and pass the invitation link to the person yourself. The user then
+appears in the list. The person opens the link as described in [sign-in](../sign-in/user.md).
 
 ## Change a user
 
@@ -51,17 +53,22 @@ The invited person opens the link as described in [sign-in](../sign-in/user.md).
 | Give a role | **Assign role**, choose a **Role**, **Assign** |
 | Delete | **Delete user**, then confirm **Delete User?** It cannot be undone |
 
-The screen has no control to take a role away from a user.
+**Save** always sends the email too, so disabling or enabling another user also needs the permission to
+change emails, `tenants:create`.
+
+The screen has no control to take a role away from a user. Use another client of the server for that.
 
 ## Manage tenants
 
-- **+ Create Tenant** takes a **Name** (required) and a **Description**.
+- **+ Create Tenant** takes a **Name** (required). Leave **Description** empty, here and when you edit: the
+  server does not store it. It drops one on create and refuses an edit that has one.
 - Each row has edit and delete. **Delete Tenant?** asks for confirmation. It cannot be undone.
 
 ## Manage roles
 
 - **+ Create Role** takes a name (required), a description and **Permissions (comma-separated)**.
 - Each row has edit and delete. Editing changes the description and the permissions, not the name.
+  They are for custom roles: built-in roles are not meant to be edited or deleted.
 - **Delete Role?** asks for confirmation. It cannot be undone.
 - A row shows the first four permissions and the number of the others.
 - A warning badge marks a retired permission: the server no longer defines it. Choose **Reconcile
@@ -70,9 +77,11 @@ The screen has no control to take a role away from a user.
 
 ## Manage policies
 
-- **+ Create Policy** takes a **Name** (required), a **Description** and the **Policy YAML**.
-- Each row has edit and delete. Editing changes the description and the YAML.
-- **Delete Policy?** asks for confirmation. It cannot be undone.
+- **+ Create Policy** takes a **Name** (required), a **Description** and the **Policy YAML**. The server
+  refuses a policy without a valid document.
+- The list does not work with the current server. It shows at most one policy, without its name, and the
+  edit and delete buttons do not reach that policy. List, change and delete policies with another client of
+  the server.
 
 ## Troubleshooting
 

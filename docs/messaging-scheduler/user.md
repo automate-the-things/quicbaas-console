@@ -8,9 +8,10 @@ Two screens, in the **Async** section of the sidebar, manage message channels an
 | Screen | Address | Use it to |
 |---|---|---|
 | Messaging | `#/messaging` | create and delete channels, publish, manage subscriptions and read statistics |
-| Scheduler | `#/scheduler` | create, edit, pause, resume, run and delete scheduled jobs |
+| Scheduler | `#/scheduler` | edit, pause, resume, run and delete scheduled jobs |
 
-Each screen loads at most 100 channels or jobs, with no control to load more.
+**Messaging** lists all channels. **Scheduler** lists the first 100 jobs, with no control to load more and no sign
+when more exist.
 
 ## Before you start
 
@@ -32,7 +33,7 @@ The top of the screen shows totals for the whole service: **Channels**, **Subscr
 ### Work with channels
 
 - **Create a channel:** press **Create Channel**, fill in **Channel Name** and **Buffer Size** (256 unless you change it), and tick **Persistent (retain messages)** if messages must be kept. Press **Create**.
-- **Publish:** press **Publish** in the channel's row, fill in **Payload (JSON or plain text)**, then press **Publish**. The payload is not checked as JSON.
+- **Publish:** press **Publish** in the channel's row, fill in **Payload (JSON or plain text)**, then press **Publish**. The payload is always sent as text: if you type a JSON object, subscribers receive a string that contains it, not an object. To send an object, use another client.
 - **Read statistics:** press **Stats** in the row. The dialog shows subscribers and messages published. **Deduplication** shows total messages, total duplicates and the most repeated message IDs.
 - **Delete a channel:** press the bin button, then **Delete** in the "Delete Channel?" dialog. All its subscribers are disconnected, and this cannot be undone.
 
@@ -56,23 +57,22 @@ The table shows each job's name, type, schedule, handler, status, next run and n
 
 ### Create a job
 
-1. Press **Create Job**.
-2. Fill in **Job Name** and choose a **Job Type**.
-3. For **Cron (recurring)**, fill in **Cron Expression**, for example `0 0 * * *`.
-4. Fill in **Handler**, the name of the server's handler to run.
-5. Optionally fill in **Action Payload (JSON, optional)**, then press **Create**.
-
-**One-time** and **Delayed** jobs can be chosen, but the dialog has no field for the run time or the delay.
-If you typed a cron expression before choosing one of them, it is still sent. Cancel and open the dialog again to start clean.
+Creating a job does not work from this screen yet. The dialog sends job types that the server does not know
+(**Cron (recurring)**, **One-time**), or no delay (**Delayed**), so the server refuses every request and the
+dialog shows the error. Create jobs with another client of the server. They then appear in this table.
 
 ### Manage a job
 
-Each row has these buttons, each named with the job:
+Each row has these buttons, each named with the job. The server runs only a pending or paused job, and pauses only
+a pending one; for other jobs you get an error.
 
 - **Run job … now** asks the server to run the job at once.
 - **Pause job …** stops further runs; it becomes **Resume job …** while the job is paused.
 - **Edit job …** changes **Job Name**, **Cron Schedule**, **Handler** and **Payload (JSON, optional)**. Press **Save**. The type cannot be changed.
 - **Delete job …** asks "Delete Job?" before it deletes.
+
+**Cron Schedule** has an effect only on a recurring job. For a one-time or delayed job the page reports the change,
+but the job still runs at its old time.
 
 Emptying a field in the edit dialog does not clear it: an empty field is not sent.
 
@@ -84,9 +84,9 @@ Emptying a field in the edit dialog does not clear it: an empty field is not sen
 | "Stats unavailable" | The service totals could not be read. The channel list still works. | Press **Refresh**. |
 | "Dedup not enabled for this channel." | The server keeps no duplicate counts for the channel. | Nothing to do on this screen. |
 | "Failed to load channel stats: …" or "Failed to load dedup stats: …" | One part of the **Stats** dialog failed; the other can still show. | Close the dialog and open it again. |
-| "Channel name is required.", "Payload is required.", "Job name is required." or "Handler is required." | A field is empty. | Fill it in. |
+| "Channel name is required." or "Payload is required." | A field is empty. | Fill it in. |
 | "Subscribe failed: …" | The request failed. | Read the reason under the form. |
-| "Cron schedule is required for cron jobs." | A cron job has no expression. | Fill in **Cron Expression**. |
+| "Failed to create job: …" | Creating a job does not work from this screen yet. | Use another client; see [Create a job](#create-a-job). |
 | "Payload must be valid JSON." | The job's payload is not JSON. | Correct it, or leave it empty. |
 | "Trigger failed: …" or "Failed: …" | The request to run, or to pause or resume, the job failed. | Read the reason in the notification. |
 | "Delete failed: …" or "Unsubscribe failed: …" | The request failed. | Read the reason in the notification. |

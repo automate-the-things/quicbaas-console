@@ -43,6 +43,9 @@ variables, one `KEY=VALUE` per line. A line without `=` is ignored without a mes
 
 ## Manage an account
 
+The page lists the first 25 accounts and does not say when there are more. Use another client of the server for
+the others.
+
 | Button (hover text) | Effect |
 |---|---|
 | Set as default | Makes an active account the default |
@@ -72,7 +75,12 @@ Choose the period under **Range**: all time, or the last 24 hours, 7 days or 30 
 | Billed | What they added to the bill. Subscription fees are shown beside it when the server reports them |
 | Local energy | Energy used by models on your own machines, measured or estimated |
 
-Both money figures include the electricity cost of turns on local models.
+The money figures include electricity for turns on local models when the server could cost it from a measurement
+or from a configured power draw. A model with token prices uses those prices instead. A turn that the server
+could not price is counted as unpriced. On a subscription account, the electricity is not part of **Billed**.
+
+Calls from the [Inference](../inference/user.md) page are not recorded. They are missing from these figures and
+from an account's usage, and no limit counts them.
 
 A dash means that the figure was not measured. "at least" or `≥` means that some turns have no known price
 or billing, so the true amount is that or more. Neither means zero.
@@ -96,6 +104,9 @@ length.
 
 For a tenant or an agent, choose **Save limits**. For an account or a project, choose **Save** in its
 dialog. Saving with no windows removes the limits.
+
+An agent appears under **By Agent** only after it has spent something in the chosen scope and period, so you cannot
+set its limit here before its first run. The tenant's limit still applies.
 
 **Edit limits** is missing for an agent whose limit state is unknown, and for a tenant when the server does
 not report its limits.
