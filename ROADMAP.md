@@ -54,7 +54,7 @@ None.
 
 ## Dependencies
 
-- Upstream: go-quicbaas `@quicbaas/sdk` — pinned: none — needed: 0.16.14-alpha, published
+- Upstream: go-quicbaas `@quicbaas/sdk` — pinned: none — needed: 0.16.24-alpha, published
 - Upstream: go-quicbaas `@quicbaas/svelte-security` — pinned: none — needed: a published release asset — tracked in [#1](../../issues/1)
-- Upstream: go-quicbaas server release for the end-to-end suites — pinned: 0.16.2-alpha — needed: 0.16.14-alpha, the release of the SDK
+- Upstream: go-quicbaas server release for the end-to-end suites — pinned: 0.16.2-alpha — needed: 0.16.24-alpha, the release of the SDK
 - Downstream: go-quicbaas takes this repository's build output into its server and desktop application
