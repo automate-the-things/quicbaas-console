@@ -110,8 +110,8 @@ The claim forms complete a claim; they do not run one from start to finish:
 
 | What you see | What to do |
 |---|---|
-| "Barrier subsystem is not enabled." | The server's barrier service is not ready. Wait, then choose **Refresh**. To turn sealing on, set `seal.enabled: true` in the server's configuration |
-| "Encryption is disabled." | The strategy is disabled. Data is stored unencrypted |
+| "Barrier subsystem is not enabled." | The server's barrier service is not ready. Wait, then choose **Refresh**. To turn sealing on, set `seal.enabled: true` in the server's configuration or `QUICBAAS_SEAL_ENABLED=true`. The message names `barrier.enabled` and `QUICBAAS_BARRIER_ENABLED`, which the server does not read |
+| "Encryption is disabled." | The strategy is disabled. Data is stored unencrypted. To turn sealing on, set `seal.enabled: true`, not the `barrier.enabled` that the message names |
 | `[status] message` with **Retry** | The server refused or failed the status request |
 | "No tenants available" | There are no tenants, or the list could not be loaded; then an error with **Retry** is shown too |
 | "The ceremony service is not yet active on this server." | Run `quicbaasd init` on the server, then **Refresh**. The claim forms are off until then |

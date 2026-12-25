@@ -92,7 +92,7 @@ Press the bin button beside the metric, then **Delete** in the "Delete Series?" 
 
 | What you see | Meaning | What to do |
 |---|---|---|
-| "Vector database is not enabled on this node." | The server runs without vectors. **New Namespace** and **Search** are off. | Start the server with `QUICBAAS_VECTOR_ENABLED=true`, or a build that includes vectors. |
+| "Vector database is not enabled on this node." | The server runs without vectors. **New Namespace** and **Search** are off. | Start the server with `QUICBAAS_VECTOR_ENABLED=true`. The server must also be built with vectors: go-quicbaas's `make build` includes them unless `WITH_VECTOR=0` is set. The `--with-vector` that the message names is not an option of that build. |
 | "Time series storage is not enabled on this node." | The server runs without time series. **Write Point**, **Query** and **Retention** are off. | Set `QUICBAAS_TIMESERIES_ENABLED=true`, or `timeseries.enabled: true` in the server's configuration. |
 | "Object storage is not enabled on this node." | The server runs without object storage. **Upload** is off. | Set `QUICBAAS_OBJECTSTORAGE_ENABLED=true`, or `object_storage.enabled: true` in the server's configuration. |
 | "Failed to load keys: …", "Failed to load objects: …", or an error in the list of namespaces or metrics | The list could not be read. | Read the reason in the message, then press **Retry**. |

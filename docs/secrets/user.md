@@ -37,8 +37,8 @@ generate short-lived credentials from a role and tracks each one as a lease.
 | Row action | Effect |
 |---|---|
 | **Fetch** | Shows the current value as JSON in **Secret Value** |
-| **Versions** | Lists the versions with their creation and creator. It cannot show an old value |
-| **Rotate** | Does not work today: it sends no new value, so the server refuses it. To make a new version, choose **+ Store Secret** and store the new value under the same path |
+| **Versions** | Lists each version with its creation time and creator. **Expires** always shows a dash, because the server does not send the expiry. An old value cannot be shown |
+| **Rotate** | Does not work today: after you confirm, it sends no new value, so the server refuses it. To make a new version, choose **+ Store Secret** and store the new value under the same path |
 | **Delete** | Asks for confirmation, then deletes the secret |
 
 The list shows up to 200 secrets and does not say when there are more.
