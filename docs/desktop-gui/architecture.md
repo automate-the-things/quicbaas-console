@@ -24,7 +24,7 @@ There is one build output, and the choice is made at run time in one function: `
 
 Most views call the client's methods and do not know the transport.
 The exceptions are the Connection page, which shows it, and [FleetList.svelte](../../cmd/quicbaas/frontend/src/components/orchestrator/FleetList.svelte), which offers **Deploy node** only on `wails`.
-[BarrierView.svelte](../../cmd/quicbaas/frontend/src/views/security/BarrierView.svelte) and [CeremonyView.svelte](../../cmd/quicbaas/frontend/src/views/security/CeremonyView.svelte) create their own smaller clients and make the same choice. [BootstrapView.svelte](../../cmd/quicbaas/frontend/src/views/security/BootstrapView.svelte) passes the same choice, but the published SDK (0.16.24-alpha) always uses REST for bootstrap.
+[BarrierView.svelte](../../cmd/quicbaas/frontend/src/views/security/BarrierView.svelte) and [CeremonyView.svelte](../../cmd/quicbaas/frontend/src/views/security/CeremonyView.svelte) create their own smaller clients and make the same choice. [BootstrapView.svelte](../../cmd/quicbaas/frontend/src/views/security/BootstrapView.svelte) passes the same choice, but the SDK always uses REST for bootstrap: its `createBootstrapClient` takes no transport.
 [TenantBarrierView.svelte](../../cmd/quicbaas/frontend/src/views/security/TenantBarrierView.svelte) always uses REST against the page's origin.
 
 A build flag was not used, because it would need two outputs.

@@ -36,7 +36,7 @@ built `dist/`. The paths are the ones go-quicbaas uses (README.md, Layout).
 | `cmd/quicbaas/frontend/` | the GUI: `src/`, vitest unit tests in `test/*.test.ts`, Playwright suites in `test/e2e/` |
 | `test/e2e/` | the dockerized Playwright harness; its Dockerfile copies go-quicbaas's Go module and `sdk/typescript`, so it builds only in a go-quicbaas source tree, not here |
 | `scripts/` | repository checks and their tests (`*.test.mjs`, `node --test`) |
-| `docs/` | the specification (`SPEC.md`) and one folder per feature that needs more than its SPEC row |
+| `docs/` | the specification (`SPEC.md`) and one folder per feature: a user guide, and an architecture page where the feature has one |
 
 ## Build and test
 
@@ -60,10 +60,11 @@ targets run the package.json scripts: `lint` is
 `typecheck` is svelte-check held to its baseline by
 `scripts/svelte-check-baseline.mjs` (the errors the import carried: lower
 the number in package.json as they are fixed); `test` is vitest; `e2e` is
-Playwright. `make e2e` passes the core server release pinned in
-`scripts/core-pins.sh` as `CORE_SERVER_DIR`, but `playwright.config.ts` has no
-`webServer` yet: it expects a running server at `QUICBAAS_UI_URL`. While the
-frontend is skipped, only `scripts-lint` does any work, and `make dist` fails.
+Playwright. `make e2e` sets `CORE_SERVER_DIR` to `.core/server`, where CI
+unpacks the server release pinned in `scripts/core-pins.sh`, but
+`playwright.config.ts` has no `webServer` yet: it expects a running server at
+`QUICBAAS_UI_URL`. While the frontend is skipped, only `scripts-lint` does any
+work, and `make dist` fails.
 
 Node, npm and Playwright are `scripts/tool-pins.sh`'s (the template's, the
 one pin); `make deps` fails when package.json's `engines`,

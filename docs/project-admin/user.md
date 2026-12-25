@@ -26,7 +26,7 @@ more. Search and filters look only at those. Use another client of the server fo
 |---|---|
 | autonomous | Issues are taken and pull requests submitted without a person |
 | parked | No new work starts |
-| unscoped | No fleet node has been given a role yet. See [Give fleet nodes roles](#give-fleet-nodes-roles) |
+| unscoped | No fleet node has a role yet, so none can take the project's tasks. The hover text and **Agent Permissions** say that every node has access; that is wrong. See [Give fleet nodes roles](#give-fleet-nodes-roles) |
 | A number | How many fleet nodes have a role |
 
 ## First run: create a project

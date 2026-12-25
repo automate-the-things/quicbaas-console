@@ -80,13 +80,13 @@ The result shows the first 8 values and how many more there are. When the server
 
 **Cache Statistics** shows entries against capacity, hit rate, hits, misses, evictions and, when the server reports it, memory.
 The server does not report the capacity and the evictions yet, so both show 0.
-**Clear Cache** does not remove anything today, although it reports "Cache cleared".
+**Clear Cache** asks "Clear Cache?". After **Clear** it reports "Cache cleared (… entries).", but it removes nothing today.
 
 ## Troubleshooting
 
 | What you see | Meaning | What to do |
 |---|---|---|
-| "Namespace is required." or "Query text is required." | A field of the query is empty. | Fill it in. |
+| "Namespace is required." or "Query text is required." | A field of the query, or the **Namespace** under **Documents**, is empty. | Fill it in. |
 | "Query failed: …" | The server refused or failed the query. The screen has no separate notice for a server without RAG. | Read the reason in the message. |
 | "Failed to load documents: …" | The document list could not be read. | Press **List** again. |
 | "Delete failed: …" or "Reindex failed: …" | The request failed. | Read the reason in the notification. |

@@ -133,7 +133,7 @@ The paths are the ones go-quicbaas uses. Build output is never committed.
 
 ## Documentation
 
-- [docs/SPEC.md](docs/SPEC.md): features, requirements and status
+- [docs/SPEC.md](docs/SPEC.md): the requirements contract, with the status of each feature it lists
 - User guides, one per feature: the links under Features
 - Architecture: [console shell](docs/console-shell/architecture.md), [sign-in](docs/sign-in/architecture.md), [factory jobs](docs/factory-jobs/architecture.md), [agent sessions](docs/agent-sessions/architecture.md), [accounts and costs](docs/accounts-costs/architecture.md), [barrier and ceremony](docs/barrier-ceremony/architecture.md), [cluster and backup](docs/cluster-backup/architecture.md), [desktop GUI](docs/desktop-gui/architecture.md)
 - [Playwright coverage matrix](cmd/quicbaas/frontend/test/e2e/README.md)
