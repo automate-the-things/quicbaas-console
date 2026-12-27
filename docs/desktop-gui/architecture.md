@@ -1,6 +1,6 @@
 # Desktop GUI architecture
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 This document covers the frontend's half.
@@ -13,7 +13,7 @@ Two builds would drift apart.
 
 ## Shape
 
-There is one build output, and the choice is made at run time in one function: `getSDKClient` in [sdkClient.ts](../../cmd/quicbaas/frontend/src/stores/sdkClient.ts).
+There is one build output, and the choice is made at run time. For the client that most views share, one function makes it: `getSDKClient` in [sdkClient.ts](../../cmd/quicbaas/frontend/src/stores/sdkClient.ts).
 
 | | Browser | Desktop |
 |---|---|---|
@@ -23,7 +23,7 @@ There is one build output, and the choice is made at run time in one function: `
 | Sign-in at start | Required when there is no valid session | Not asked for |
 
 Most views call the client's methods and do not know the transport.
-The exceptions are the Connection page, which shows it, and [FleetList.svelte](../../cmd/quicbaas/frontend/src/components/orchestrator/FleetList.svelte), which offers **Deploy node** only on `wails`.
+The exceptions are the Connection page, which shows it, [MainApp.svelte](../../cmd/quicbaas/frontend/src/views/MainApp.svelte), which skips the session check on the desktop, and [FleetList.svelte](../../cmd/quicbaas/frontend/src/components/orchestrator/FleetList.svelte), which offers **Deploy node** only on `wails`.
 [BarrierView.svelte](../../cmd/quicbaas/frontend/src/views/security/BarrierView.svelte) and [CeremonyView.svelte](../../cmd/quicbaas/frontend/src/views/security/CeremonyView.svelte) create their own smaller clients and make the same choice. [BootstrapView.svelte](../../cmd/quicbaas/frontend/src/views/security/BootstrapView.svelte) passes the same choice, but the SDK always uses REST for bootstrap: its `createBootstrapClient` takes no transport.
 [TenantBarrierView.svelte](../../cmd/quicbaas/frontend/src/views/security/TenantBarrierView.svelte) always uses REST against the page's origin.
 
@@ -41,7 +41,8 @@ Routes live in the hash for the same reason: neither host needs a rule for them.
 
 In a browser, the server decides what a request may do; see the [sign-in architecture](../sign-in/architecture.md).
 
-On the desktop the frontend asks for no sign-in and does not watch other tabs.
+On the desktop the frontend sets the session to `authenticated` at start without asking the server, and does not watch other tabs.
+**Sign out** still ends that session and opens the sign-in page. Only a completed sign-in or a new page load sets it back.
 What a binding permits is decided in go-quicbaas, not here.
 
 ## Requests outside the client
@@ -52,7 +53,8 @@ These use `fetch` directly instead of the client:
 - the officer list in `CeremonyView.svelte`;
 - session renewal in [auth.svelte.ts](../../cmd/quicbaas/frontend/src/stores/auth.svelte.ts).
 
-These and the tenant barrier requests do not go through the bindings, so on the desktop they depend on what the window's own origin answers.
+These, the tenant barrier requests and the bootstrap requests do not go through the bindings.
+The `SystemDashboard.svelte` checks go to the address that the client's `connection.getAddress()` returns. The others go to the page's origin, so on the desktop they depend on what the window's own origin answers.
 New code uses the client.
 
 ## What it does not do
