@@ -1,6 +1,6 @@
 # Factory jobs: architecture
 
-> **Status: NORMATIVE** · Scope: job event streams and the inbox in the client · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: job event streams and the inbox in the client · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 ## Problem
@@ -71,8 +71,10 @@ that were read less than 15 seconds ago.
 
 ## Late answers
 
-An answer for a job or tenant that is no longer selected is discarded. A failed read of the tasks or the
-spend is shown as a failure. A failed read of the inbox gives only a notification; if nothing was read before, the
+An answer for a job or tenant that is no longer selected is discarded. A failed read of the task table or of a job's
+spend is shown as a failure. The task board and the task page show a failed read only while they have no task to
+show. A failed read of one job shows no message: the page keeps the record it has, or says "No job selected". A failed
+read of a task's attempts is shown as missing records, not as a failure. A failed read of the inbox gives only a notification; if nothing was read before, the
 screen then shows the empty text. A failed background read of the jobs, fleet nodes or sessions shows no
 message: the last data stays and the next poll tries again. Spend is never shown as zero because it could not
 be read.
