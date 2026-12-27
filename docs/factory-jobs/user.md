@@ -73,7 +73,7 @@ Escalated or Readmitted.
 | Overview | Tenant, task, issue, pull request, sessions, appended prompt, error. Task and issue show "—" when the task is not among the newest 25 |
 | Dag | The work items as a graph. Workflow jobs only |
 | Audit | The audit record |
-| Cost | Tokens, list-price equivalent, billed amount, the accounts that paid |
+| Cost | Tokens, list-price equivalent, billed amount, the accounts that paid. The figures are read when the job's page opens. Open the page again for newer ones |
 | Events | The job's events that the application holds; older ones may be missing. For a job that is not among the newest 25, it holds only events that arrive while the job's page is open. Use **Audit** then. **Events** at the top of the page opens this tab |
 
 **Raw Job State (debug)** at the bottom of the page shows the whole record as JSON.
@@ -94,6 +94,8 @@ Cancelling cannot be undone. After either action on the job's page, the page can
 Go back to the list and open the job again to see the new one.
 
 ## Work with tasks
+
+Create tasks in a browser: the desktop application cannot create them.
 
 Choose **New Task** on the Tasks screen. **Subject** is required. **Team Name**, **Description** and **Append to
 the agent's prompt** are optional. The appended text goes to the sessions of every attempt. **GPU Required** limits
@@ -142,19 +144,22 @@ which of these actions the item offers:
 
 | Action | Effect |
 |---|---|
-| Approve recommendation | Accepts the recommendation as the answer |
-| Answer | Opens a text box; **Post answer** sends it |
-| Allow another round | Asks the server for another round |
-| Close as done | Asks the server to close the task as done |
-| Readmit | Asks the server to readmit the task |
-| Add note | Opens a text box; **Post note** sends it. The task stays parked |
+| Approve recommendation | Posts the recommendation as the answer and readmits the task |
+| Answer | Opens a text box; **Post answer** posts your text and readmits the task |
+| Allow another round | Grants this task one review round beyond the project's limit and readmits it |
+| Close as done | Closes the forge issue and completes the task. No further work runs |
+| Readmit | Posts a short comment and readmits the task. Use it when the cause is already cleared |
+| Add note | Opens a text box; **Post note** posts your text. The task stays parked |
 
-The other kinds have no action here. Repair them where they live:
+Answers, notes and comments are posted on the task's forge issue, where everyone who can read the issue sees them.
+A readmitted task returns to the queue.
+
+The other kinds have no action here. Clear them this way:
 
 - Agent offline: [agent-fleet](../agent-fleet/user.md).
 - Credential error: [accounts-costs](../accounts-costs/user.md).
 - Barrier sealed: unseal the barrier ([barrier-ceremony](../barrier-ceremony/user.md)).
-- Project idle: [project-admin](../project-admin/user.md).
+- Project idle: the project has parked tasks and nothing pending or in progress. Clear its parked tasks in this list.
 
 ## Watch live events
 
