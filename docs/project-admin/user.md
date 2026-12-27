@@ -14,7 +14,8 @@ page shows an error instead of the projects.
 - Sign in ([sign-in](../sign-in/user.md)) and select the tenant that owns the project.
 - To bind a project to a repository, store the forge token as a secret first
   ([secrets](../secrets/user.md)). You can also create it from a secret box in the binding: type a new
-  name and choose **Create secret**.
+  name, choose **Create secret**, enter its
+  **Value** and choose **Create**.
 - To sign commits, create the SSH key first ([keys-crypto](../keys-crypto/user.md)).
 
 ## Screen
@@ -82,24 +83,27 @@ only when the server runs the SDLC module.
    |---|---|
    | Source Control | `gitea`, `github` or `gitlab`. One the server lists no adapter for cannot be chosen |
    | SDLC Strategy | `github-flow`, `trunk-based` or `gitflow` |
-   | Forge API Root, Owner, Repository | Where the repository is |
+   | Forge API Root | The address of the forge's API with its version, such as `https://git.example.com/api/v1` for Gitea, `https://gitlab.example.com/api/v4` for GitLab or `https://api.github.com` for GitHub. With the address of the website alone the binding is saved, but the server cannot reach the repository |
+   | Owner, Repository | The repository's owner and name |
    | Trigger Label | The label an open issue must carry to be taken, `task:ready` unless you change it. Upper and lower case differ |
    | Token Secret Ref | The name of the secret that holds the forge token |
    | Worker Agent or pool | `agent:<id>` or `pool:<id>`. An ID alone means an agent |
    | Open-PR Cap | The most pull requests that may be open at once, drafts not counted. It starts at 0 and must be at least 1 |
 
-4. Set **SSH Host Key** if the repository is cloned over SSH. The worker refuses an unknown host.
+4. Set **SSH Host Key** if the repository is cloned over SSH. The worker refuses an unknown host. Enter one
+   line as `ssh-keyscan` prints it, without the host name at its start.
 5. Set the merge rules: **Required Approvals** (at least 1), **Refuse a merge until every check on the
    head is green**, and **Refuse approvals from the model family that wrote the code**.
    A new binding starts with one approval and both rules on.
 6. Fill in **Verification Commands** if the worker must run checks in its checkout before its work is
-   offered for review.
+   offered for review. The server's configuration must list each command as allowed, and it lists none unless
+   the operator adds them.
 7. Set the optional fields you need, listed below.
 8. Choose **Save**.
 
 | Optional field | Value |
 |---|---|
-| Webhook Secret Ref | The name of the secret for the repository's webhooks. Empty means that the repository is only polled |
+| Webhook Secret Ref | The name of the secret for the repository's webhooks. For `gitea` and `github` its value must be at least 14 bytes long. Empty means that the repository is only polled |
 | Append to the worker's prompt, Append to triage's prompt | Text added after the role's own instructions, at most 64 KiB each |
 | Checks Settle Window (s) | A time in seconds. 0 means the server's default |
 | Max Review Rounds | Starts at 3. 0 means the default, which is 3 |
@@ -107,7 +111,16 @@ only when the server runs the SDLC module.
 | Ranking | **Default Priority**, **Dependency Analyzer**, and **Declared Dependents**, a list of project names separated by commas |
 
 The server refuses the binding unless **Sign commits made from this workspace** is on and **Git Repo URL**
-points to the same owner and repository.
+points to the same owner and repository, on a host that the server's configuration allows. It also refuses
+a context repository with an `http://` URL, or with an SSH URL on another host than the project's own
+repository. A binding that names a webhook secret needs a server with a public webhook address in its
+configuration.
+
+Set **Workspace Path** too. The worker's checkout is placed there, and without it the first job is refused.
+Give an absolute directory under a root that the server's configuration allows.
+
+Saving a binding also changes the repository: the server adds each label it needs that is missing and, with a
+webhook secret, its webhook. It does not change or remove existing labels.
 
 Saving a binding also turns on **Pull issues and submit pull requests on their own** under **Autonomous
 development**, even if you cleared it, and does so each time you save a bound project. To stop new work,
