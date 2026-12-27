@@ -79,8 +79,7 @@ batch operations are not on this screen.
 The tabs **My Keys**, **Tenant Keys** and **Service Keys** list keys by scope. The server decides which
 keys you may read or change.
 
-**My Keys** and **Tenant Keys** both send the ID of the tenant selected in the header as the owner. After you
-switch tenant, the key list does not reload: open another tab and come back.
+After you switch tenant, the **SSH Keys** list does not reload: open another tab and come back.
 
 **Service Keys** lists keys, and its rows have the same actions as the other tabs. Generating or importing a key there, and adding or removing a
 pinned host, is refused, because the console does not send the name of the service. Use another client of the
