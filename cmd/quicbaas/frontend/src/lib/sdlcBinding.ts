@@ -553,14 +553,14 @@ export function bindingFrom(projectID: string, form: BindingFormState, base?: Pr
 /**
  * BindingAvailability is what the binding probe learned. The three answers
  * are genuinely different and the dialog treats them differently: the module
- * is not on this node (503, section hidden), it is mounted and this project
- * is not bound (404, section shown unbound), or it is bound (200).
+ * is not on this node (501 or 503, section hidden), it is mounted and this
+ * project is not bound (404, section shown unbound), or it is bound (200).
  */
 export type BindingAvailability = 'absent' | 'unbound' | 'bound' | 'error';
 
 /**
- * bindingAvailabilityFor maps a probe failure onto an availability. A 503 is
- * the module answering that it is not running on this node; a 404 is the
+ * bindingAvailabilityFor maps a probe failure onto an availability. A 501
+ * or 503 says the module is not running on this node; a 404 is the
  * module answering that this project has no binding yet. Anything else is a
  * real error and is reported rather than swallowed.
  */

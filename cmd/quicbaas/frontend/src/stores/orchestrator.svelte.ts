@@ -1225,12 +1225,11 @@ export function stopOrchestratorPolling(): void {
 
 /**
  * resetOrchestratorStore stops polling and clears all cached data and the
- * stale-while-revalidate timestamps. Call it on logout / tenant switch so the
- * next session does not see the previous user's cached jobs, agents, sessions
- * or tasks and so the next poll tick performs a real fetch rather than serving
- * stale data. (Tests also use it to isolate the module-level cache between
- * cases — without the timestamp reset the second mount considers data fresh and
- * skips the fetch.)
+ * stale-while-revalidate timestamps. For tests only: it isolates the
+ * module-level cache between cases, and without the timestamp reset a second
+ * mount would consider the data fresh and skip the fetch. Sign-out and tenant
+ * switch do not call it; they release the cache through onSessionScopeChange
+ * and _enforceScope.
  */
 export function resetOrchestratorStore(): void {
   stopOrchestratorPolling();

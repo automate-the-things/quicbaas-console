@@ -44,7 +44,7 @@ export function itemAgeLabel(item: AttentionAgeFields): string {
 
 /**
  * oldestAgeInstant returns the age instant of the oldest item in a list, or
- * null for an empty list — what the dashboard card's "oldest item's age"
+ * undefined for an empty list — what the dashboard card's "oldest item's age"
  * reads.
  */
 export function oldestAgeInstant<T extends AttentionAgeFields>(items: readonly T[]): number | string | undefined {
@@ -78,7 +78,6 @@ export function isParkedTask(item: AttentionKindFields): boolean {
   return item.kind === 'parked_task';
 }
 
-/** kindLabel renders an attention kind as the plain-English word an operator reads. */
 const KIND_LABELS: Record<string, string> = {
   parked_task: 'Parked task',
   agent_offline: 'Agent offline',
@@ -87,23 +86,23 @@ const KIND_LABELS: Record<string, string> = {
   project_idle: 'Project idle',
 };
 
+/** kindLabel renders an attention kind as the plain-English word an operator reads. */
 export function kindLabel(kind: string): string {
   return KIND_LABELS[kind] ?? kind;
 }
 
-/** blockKindLabel renders an orchestration.TaskBlockKind for a person. */
 const BLOCK_KIND_LABELS: Record<string, string> = {
   needs_info: 'Needs info',
   blocked: 'Blocked',
   escalated: 'Escalated',
 };
 
+/** blockKindLabel renders an orchestration.TaskBlockKind for a person. */
 export function blockKindLabel(blockKind: string | undefined): string {
   if (!blockKind) return '';
   return BLOCK_KIND_LABELS[blockKind] ?? blockKind;
 }
 
-/** conditionLabel renders an sdlc.UnblockKind for a person. */
 const CONDITION_LABELS: Record<string, string> = {
   pipeline_green: 'Waiting on CI to go green',
   forge_issue_state: 'Waiting on a linked issue',
@@ -112,6 +111,7 @@ const CONDITION_LABELS: Record<string, string> = {
   operator_repair: 'Waiting on an operator repair',
 };
 
+/** conditionLabel renders an sdlc.UnblockKind for a person. */
 export function conditionLabel(condition: string | undefined): string {
   if (!condition) return '';
   return CONDITION_LABELS[condition] ?? condition;

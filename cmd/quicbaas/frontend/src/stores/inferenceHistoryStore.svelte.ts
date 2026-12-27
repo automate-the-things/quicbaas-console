@@ -16,7 +16,7 @@
  *
  * Holds the last MAX_HISTORY entries in memory. Survives view re-mounts
  * within the same browser session because the store is module-level state.
- * Cleared on explicit clear() or page reload.
+ * Cleared by clearInferenceHistory() or a page reload.
  */
 
 // Maximum number of history entries retained.
@@ -49,7 +49,7 @@ let nextID = 0;
 // entries is the reactive array of history records, newest-last.
 let entries: InferenceHistoryEntry[] = $state([]);
 
-// add inserts a new entry and trims the list to MAX_HISTORY from the tail.
+// addInferenceHistory appends an entry and drops the oldest past MAX_HISTORY.
 export function addInferenceHistory(entry: Omit<InferenceHistoryEntry, 'id'>): void {
   const record: InferenceHistoryEntry = { id: nextID++, ...entry };
   const updated = [...entries, record];
@@ -57,12 +57,12 @@ export function addInferenceHistory(entry: Omit<InferenceHistoryEntry, 'id'>): v
   entries = updated.length > MAX_HISTORY ? updated.slice(updated.length - MAX_HISTORY) : updated;
 }
 
-// clear removes all history entries.
+// clearInferenceHistory removes all history entries.
 export function clearInferenceHistory(): void {
   entries = [];
 }
 
-// inferenceHistoryStore exposes the reactive state and mutation functions.
+// inferenceHistoryStore exposes the entries, read-only and reactive.
 export const inferenceHistoryStore = {
   get entries(): InferenceHistoryEntry[] {
     return entries;

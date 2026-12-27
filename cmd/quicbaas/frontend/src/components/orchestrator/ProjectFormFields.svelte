@@ -72,9 +72,9 @@
 
     The server's update is presence-based: an absent field means "leave it
     alone", and it offers an explicit clear only for description, default
-    workflow and context repositories. Every other text box here therefore
-    CANNOT be emptied through this dialog — the request simply omits it and
-    the stored value stays. The dialog used to imply otherwise (the SSH help
+    workflow, context repositories and spend limits. Every other text box
+    here therefore CANNOT be emptied through this dialog — the request simply
+    omits it and the stored value stays. The dialog used to imply otherwise (the SSH help
     text invited leaving the box empty to fall back to the signing key, which
     is true on create and false on edit), so an operator could clear a stale
     key, save, see no error, and still be using the old key.
