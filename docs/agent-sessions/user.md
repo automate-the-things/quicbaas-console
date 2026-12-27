@@ -79,10 +79,12 @@ look there before you try again. The session may have started and only the promp
   The log can show some events twice or out of order. It updates while the agent answers.
   The conversation updates when a prompt is recorded and when a turn ends, but not while **Load more turns** is
   shown.
-- **Conversation** loads up to 1,000 turns at a time. In a longer one, choose **Load more turns** until it is
-  gone to reach the newest. The page keeps the newest 2,000 turns that it loaded.
-- The server keeps the last 200 turns of a session, unless an administrator changed that number. It cuts very
-  long text at 64 KiB and ends it with `[truncated N bytes]`.
+- The server keeps the last 200 turns of a session, unless an administrator changed that number for the
+  tenant. When it has dropped older turns, the conversation starts with a note that says so. **Conversation**
+  loads up to 1,000 turns at a time, so with 200 it loads them all at once. With a higher number, choose
+  **Load more turns** until it is gone to reach the newest. The page keeps the newest 2,000 turns that it loaded.
+- The server cuts very long text at 64 KiB and ends it with `[truncated N bytes]`. The turn then shows
+  "N bytes were trimmed by the server's storage cap."
 - In the desktop application, new answers do not appear as they are written. They appear when the page opens
   the session again.
 
@@ -91,8 +93,8 @@ Disconnected. After a server restart or a lost connection the updates stop, and 
 change. They start again when the page next opens the session. If an answer does not come, reload the page: the
 server has kept it.
 
-Next to the badge are the initials of the operators attached to the session, up to five, and the number of any
-others. A panel shows the tenant, model, container, job, times, and the number of turns and events loaded. In a
+Next to the badge are the first two letters of the ID of each operator attached to the session, up to five, and
+the number of any others. A panel shows the tenant, model, container, job, times, and the number of turns and events loaded. In a
 narrow window, **Info** shows or hides a shorter version of it, without the container and the numbers.
 
 ## Send a prompt
