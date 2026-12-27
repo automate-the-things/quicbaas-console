@@ -50,7 +50,7 @@ Each feature also has the work that its SPEC row lists under "Still to come", so
 
 ## Later
 
-None.
+- **console-package** — the bundle as a signed, versioned artifact that go-quicbaas embeds — [#58](../../issues/58) — blocked: waits on `standalone-build`, and on the shared release template (handbook [#363](https://github.com/automate-the-things/handbook/issues/363))
 
 ## Future
 
