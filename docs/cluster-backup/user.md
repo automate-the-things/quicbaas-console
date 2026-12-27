@@ -18,6 +18,7 @@ Searching, sorting and paging in tables are described in the [console guide](../
 
 - A browser. The desktop application does not carry these functions, so there the screens show an error instead.
 - A session: [sign in](../sign-in/user.md) first.
+- For **Backup**: backups switched on in the server's configuration (`backup.enabled: true`). They are off by default, and then the screen shows only an error with **Retry**.
 
 ## First run
 
@@ -28,7 +29,7 @@ Searching, sorting and paging in tables are described in the [console guide](../
 ## Cluster
 
 The badge shows `standalone` when the server reports no shards, and `raft` when it reports any.
-The icon beside it is named "Cluster healthy" as soon as the server reports a shard. Otherwise it is named "Cluster not fully healthy".
+The icon beside it is named "Cluster healthy" when the server reports the cluster healthy. Otherwise it is named "Cluster not fully healthy".
 It is not a health check, and neither is the **State** of a shard. In an outage, look at the **Leader** of each shard and at the server's log.
 
 Three cards show the **Mode**, the **Node ID** and the number of **Shards**. A node ID of 0 shows as "—".
@@ -85,7 +86,7 @@ Press **Delete** in the row and confirm. This cannot be undone.
 | What you see | Meaning | What to do |
 |---|---|---|
 | An error with **Retry** on any of the three screens | The server refused or could not be read. | Read the reason, then press **Retry**. |
-| An error that contains "transport does not carry" | The current connection does not offer this area. | Open the console in a browser. |
+| An error that contains "exposes no Wails binding" | The desktop application does not offer this area. | Open the console in a browser. |
 | An error that contains "not available over this connection" on **Nodes** or **Backup** | The current connection does not offer this area. | Open the console in a browser. |
 | "No nodes reported" | The server answered with no members. | Check the server's cluster configuration. |
 | "… could not be read" beside the number of backups | The server stores more backups than it could list. | Check the server's log; the missing ones cannot be managed here. |
