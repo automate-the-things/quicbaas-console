@@ -121,6 +121,7 @@ Enter takes the highlighted row, which is the first match until you move. Press 
 Escape closes the list, and the cross empties the field.
 
 A colored dot shows the state: Exists, Missing, Expired, Disabled or Unknown.
+Missing means only that the picker did not find it: a secret reads Missing when it cannot be read for any reason, and the other kinds when the object is not in the list the picker reads. For all kinds except SSH keys, tenants, users and roles, that list holds the first 100.
 For a secret, type a path that is not in the list: **Create secret** then asks for its value and stores it without leaving the form.
 **Create secret** is the last row. Reach it with End or the arrow keys, or select it: Enter alone takes the first match, and does nothing when nothing matches.
 The list holds only the first 100 secrets, so **Create secret** can also appear for one that exists. Check on [Secrets](../secrets/user.md) first.
