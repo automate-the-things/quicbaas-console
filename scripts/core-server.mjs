@@ -4,7 +4,8 @@
 // The release is the one scripts/core-pins.sh pins, unpacked in
 // CORE_SERVER_DIR; `make e2e` puts both in the environment. The server starts
 // on an empty data directory, <state>/data, and writes its output to
-// <state>/server.log.
+// <state>/server.log. The state directory must be new, empty or one this
+// script made: it refuses any other, so as not to remove files it did not write.
 //
 // Usage: node scripts/core-server.mjs --state <dir> --port <n> [-- <extra argument>...]
 // The extra arguments go to the server unchanged. The command stays in the
@@ -12,7 +13,9 @@
 // does not become ready or exits by itself is exit 1, a usage error exit 2.
 
 import { spawn } from 'node:child_process';
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from 'node:fs';
+import {
+  closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync,
+} from 'node:fs';
 import https from 'node:https';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -20,6 +23,9 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const READY_PATH = '/api/v1/health/ready';
+
+// The file that marks a state directory as one this script made.
+const STATE_MARK = '.core-server';
 
 // The wait and the log tail of test/e2e/run-e2e.sh.
 const START_DEADLINE_MS = 90_000;
@@ -34,6 +40,7 @@ const STOP_GRACE_MS = 10_000;
 export function serverBinary(env) {
   const { CORE_SERVER_DIR: dir, CORE_SERVER_VERSION: version, CORE_SERVER_ASSET: asset = '' } = env;
   if (!dir) throw new Error('CORE_SERVER_DIR is not set');
+  if (!version) throw new Error('CORE_SERVER_VERSION is not set');
   if (asset.endsWith('.tar.gz')) {
     throw new Error(`CORE_SERVER_ASSET '${asset}' is a .tar.gz, not a bare binary`);
   }
@@ -43,6 +50,9 @@ export function serverBinary(env) {
     throw new Error(`CORE_SERVER_ASSET '${asset}' is not <binary>${suffix}`);
   }
   const binary = path.resolve(dir, name);
+  if (path.dirname(binary) !== path.resolve(dir)) {
+    throw new Error(`CORE_SERVER_ASSET '${asset}' names a binary outside CORE_SERVER_DIR`);
+  }
   if (!existsSync(binary)) throw new Error(`the server binary ${binary} does not exist`);
   return binary;
 }
@@ -73,6 +83,18 @@ export async function startServer({ deadlineMs = START_DEADLINE_MS, ...options }
   return { url, caFile, logFile, stop };
 }
 
+// claimState makes state this script's: it creates the directory, or takes
+// one that is empty or that it made before, and marks it. It refuses any other
+// directory, whose files are not this script's to remove.
+function claimState(state) {
+  mkdirSync(state, { recursive: true });
+  const mark = path.join(state, STATE_MARK);
+  if (!existsSync(mark) && readdirSync(state).length > 0) {
+    throw new Error(`the state directory ${state} is not empty and core-server did not create it`);
+  }
+  writeFileSync(mark, '');
+}
+
 // launch starts the server without waiting for it. `exited` resolves to how
 // the process ended.
 function launch({ env, port, stateDir, extraArgs }) {
@@ -81,6 +103,7 @@ function launch({ env, port, stateDir, extraArgs }) {
   const dataDir = path.join(state, 'data');
   const socket = path.join(state, 'server.sock');
   const logFile = path.join(state, 'server.log');
+  claimState(state);
   rmSync(dataDir, { recursive: true, force: true });
   rmSync(socket, { force: true });
   mkdirSync(dataDir, { recursive: true });
@@ -136,7 +159,8 @@ async function pollReadiness(server, signal) {
   while (!signal.aborted) {
     const found = await readinessProblem(server, signal);
     if (found === null) return null;
-    problem = signal.aborted ? 'no answer' : found;
+    // A request the deadline aborts tells nothing: the last answer stands.
+    if (!signal.aborted) problem = found;
     // An aborted delay ends the loop at its condition.
     await delay(POLL_INTERVAL_MS, undefined, { signal }).catch(() => {});
   }

@@ -6,6 +6,7 @@
 // FAKE_CORE_SERVER_MODE makes it misbehave:
 //   exit         print 50 numbered lines and exit with code 3
 //   never-ready  answer the readiness path with 503
+//   stall        answer the first request with 503 and never answer another
 //   foreign-ca   serve a certificate its CA file did not sign, and exit when
 //                a client hangs up
 //   ignore-term  do not end on SIGTERM
@@ -44,10 +45,12 @@ const certs = path.join(values['data-dir'], 'certs');
 const own = makeCertificates(certs);
 const served = mode === 'foreign-ca' ? makeCertificates(path.join(certs, 'foreign')) : own;
 
+let requests = 0;
 const server = https.createServer(
   { cert: readFileSync(served.certFile), key: readFileSync(served.keyFile) },
   (req, res) => {
-    const status = mode === 'never-ready' ? 503 : 200;
+    if (mode === 'stall' && requests++ > 0) return;
+    const status = mode === 'never-ready' || mode === 'stall' ? 503 : 200;
     res.writeHead(req.url === READY_PATH ? status : 404).end();
   },
 );
