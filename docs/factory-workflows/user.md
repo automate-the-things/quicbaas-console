@@ -18,8 +18,8 @@ communicate, and which limits apply. The screen is **Software factory**, then **
 This creates a workflow with one lead agent. [Wizard settings](#wizard-settings) explains every step.
 
 1. Choose **New Workflow**.
-2. On **Basics**, enter a **Workflow Name**, for example `my-first-workflow`. Keep the mode **Canned** and
-   choose **Continue**.
+2. On **Basics**, enter a **Workflow Name**, for example `my-first-workflow`. Change the mode to
+   **Constrained**, because the server refuses the default, **Canned**. Choose **Continue**.
 3. On **Agents**, choose **Add Lead Agent**. Keep the role `lead` and set the **Backend** and the **Model**.
    Choosing a backend from the list fills in its default model, if it has one. Choose **Continue**.
 4. On **Topology**, **Limits** and **Advanced**, keep the values and choose **Continue** each time.
@@ -31,7 +31,8 @@ the error.
 ## The list
 
 The table shows name, description, mode, number of agent roles and maximum iterations. It sorts on name and
-mode. The search box matches the name. Filter by mode or project.
+mode. The search box matches the name. Filter by mode or project. The wizard sets no project, so a project filter
+hides the workflows it creates.
 
 | Row button | Effect |
 |---|---|
@@ -57,13 +58,13 @@ discards what you entered.
 | Basics | **Workflow Name** (required, must differ from the names the wizard has read), description, mode |
 | Agents | One or more agents: role, backend, model, count, capabilities, MCP scopes |
 | Topology | How agents exchange messages, and whether they share a workspace |
-| Limits | Iterations (10), parallelism (4), poll interval (`30s`), timeout per item (`5m`), total timeout (`1h`); optional **Cost Controls** |
+| Limits | Iterations (10), parallelism (4), poll interval (`30s`), timeout per item (`5m`), total timeout (`1h`); optional **Cost Controls**, where `0` tokens means no limit |
 | Advanced | Verbosity, context size, peer messaging, file locking, vector DB, recovery |
 | Review | A summary and the **Generated YAML**; **Create Workflow** saves |
 
 **Mode**
 
-- **Canned**: fixed steps. Needs an agent with the role `lead`.
+- **Canned**: do not use it. It is the wizard's default, but the server has no such mode and refuses the workflow.
 - **Constrained**: the lead agent splits the work within the defined roles. Needs an agent with the role
   `lead`.
 - **Autonomous**: the lead agent decides how to split the work and which agents to start. The wizard does not
@@ -79,7 +80,8 @@ discards what you entered.
 **Workspace Isolation**
 
 - **Shared**: all agents use one directory.
-- **Worktree**: each agent gets its own git worktree.
+- **Worktree**: meant to give each agent its own git worktree, but the server does not create worktrees yet.
+  Do not rely on it to keep the changes of two agents apart.
 
 Durations are a whole number and a unit: `ms`, `s`, `m` or `h`, for example `30s`. The wizard
 checks the format on the Limits step only.
