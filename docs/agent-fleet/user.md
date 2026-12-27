@@ -74,11 +74,11 @@ Each asks for confirmation. On a card, press Space to use **Remove** from the ke
 instead. Disabling is the quick way to cut off a node you no longer trust.
 
 To take a deployed node out for good, run `quicbaas fleet undeploy` instead of **Remove**, with the same target
-options as the deployment. An agent that still runs sends a heartbeat every 30 seconds, and the server registers the node again when it receives one.
+options as the deployment. An agent that still runs sends a heartbeat every 30 seconds, and the server registers
+the node again when it receives one.
 
 The server refuses to enroll a node while it is disabled, and the node's agent can stop because of that. If a node
-does not return after **Enable**, start its agent with
-`quicbaas fleet start` and the same target options.
+does not return after **Enable**, start its agent with `quicbaas fleet start` and the same target options.
 
 ## Check the worker image
 
