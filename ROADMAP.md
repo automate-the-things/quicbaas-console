@@ -34,7 +34,7 @@ Each feature also has the work that its SPEC row lists under "Still to come", so
 - **messaging-scheduler** — channels and scheduled jobs — [#18](../../issues/18) — blocked: waits on `standalone-build`
 - **agent-fleet** — fleet nodes and the worker image — [#19](../../issues/19) — blocked: waits on `standalone-build`
 - **agent-sessions** — live agent sessions with prompts — [#20](../../issues/20), [#32](../../issues/32) — blocked: waits on `standalone-build`
-- **desktop-gui** — the same build output in the desktop application — [#12](../../issues/12), [#37](../../issues/37) — blocked: waits on `standalone-build`, and on go-quicbaas for the missing desktop calls and live events
+- **desktop-gui** — the desktop window, which becomes the `quicbaas` client's own app and shows the released screens, not this bundle — [#12](../../issues/12), [#37](../../issues/37) — blocked: waits on `standalone-build`, and on go-quicbaas for the missing desktop calls and live events
 - **keys-crypto** — managed keys, crypto operations and SSH keys — [#11](../../issues/11), [#34](../../issues/34) — blocked: waits on `standalone-build` and a decision on SSH key scopes
 - **console-shell** — navigation, tenant and theme switching, shared tables — no issue yet — blocked: waits on `standalone-build`
 - **console-shell** — the corrections of single screens, of every feature — [#34](../../issues/34) — blocked: waits on `standalone-build`
