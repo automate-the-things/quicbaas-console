@@ -1,6 +1,6 @@
 # Cluster and backup: user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 Three screens, in the **Cluster** section of the sidebar, show the cluster and manage its backups.
@@ -12,7 +12,7 @@ Three screens, in the **Cluster** section of the sidebar, show the cluster and m
 | Backup | `#/backup` | create, verify, restore and delete backups |
 
 **Cluster** and **Nodes** are read-only: nodes cannot be added or removed there.
-Sorting and paging in tables are described in the [console guide](../console-shell/user.md).
+Searching, sorting and paging in tables are described in the [console guide](../console-shell/user.md).
 
 ## Prerequisites
 
@@ -28,30 +28,38 @@ Sorting and paging in tables are described in the [console guide](../console-she
 ## Cluster
 
 The badge shows `standalone` when the server reports no shards, and `raft` when it reports any.
-The icon beside it is named "Cluster healthy" as soon as the server reports a shard. It is not a health check, and
-neither is the **State** of a shard. In an outage, look at the **Leader** of each shard and at the server's log.
+The icon beside it is named "Cluster healthy" as soon as the server reports a shard. Otherwise it is named "Cluster not fully healthy".
+It is not a health check, and neither is the **State** of a shard. In an outage, look at the **Leader** of each shard and at the server's log.
+
+Three cards show the **Mode**, the **Node ID** and the number of **Shards**. A node ID of 0 shows as "—".
 
 In `raft` mode a table lists each **Shard**, its **Leader** and its **State**.
-In `standalone` mode a note gives the node count and the time of the report.
+In `standalone` mode a note gives the node count and the time of the report, and says how to form a cluster.
 The screen loads once. Open it again to see newer values.
 
 ## Nodes
 
-**Total** counts the members, and **Shard leaders** counts the nodes that lead at least one shard; several can.
+**Total** counts the members. **Shard leaders** counts the nodes that lead at least one shard and lists their IDs; several can.
 The table shows each node's **Node ID**, **Address**, **Raft address**, **Role**, **Version** and **Uptime**.
+The role is "Shard leader" or "Follower".
 
 A version or uptime that the server does not send shows as "not reported".
 The screen does not show whether a node is alive: membership is not a health check.
+The screen loads once. Open it again to see newer values.
 
 ## Backup
 
 The table shows each backup's ID, type, creation time, size, status and number of shards.
 A backup marked "no shard data" holds nothing to restore, and its **Restore** button is off.
+You can search by ID, type and status.
+The list loads when you open the screen and after you create or delete a backup. Open the screen again to see backups made elsewhere.
 
 ### Create a backup
 
 Press **Create**. It takes a full backup of this node's data; there are no options to choose.
 **Create** is off while the list loads or shows an error, and while a backup or a restore runs.
+While a backup is being created, every **Restore** button is off too, even if you leave the screen and return.
+A notification gives the new backup's ID, and the list loads again.
 
 ### Verify a backup
 
@@ -78,6 +86,7 @@ Press **Delete** in the row and confirm. This cannot be undone.
 |---|---|---|
 | An error with **Retry** on any of the three screens | The server refused or could not be read. | Read the reason, then press **Retry**. |
 | An error that contains "transport does not carry" | The current connection does not offer this area. | Open the console in a browser. |
+| An error that contains "not available over this connection" on **Nodes** or **Backup** | The current connection does not offer this area. | Open the console in a browser. |
 | "No nodes reported" | The server answered with no members. | Check the server's cluster configuration. |
 | "… could not be read" beside the number of backups | The server stores more backups than it could list. | Check the server's log; the missing ones cannot be managed here. |
 | A red notification after an action | The action failed. The notification usually shows only the HTTP status and is gone after a few seconds. | Look for the reason in the server's log, then try again. A failed restore may already have written some keys. |

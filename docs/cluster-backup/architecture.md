@@ -1,6 +1,6 @@
 # Cluster and backup: architecture
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 ## Problem
@@ -29,7 +29,7 @@ Cluster membership, the backups and the restore itself belong to [go-quicbaas](h
 |---|---|
 | `creating` | a create request is running |
 | `restoringId` | the backup being restored, or `null` |
-| `listVersion` | the number of successful creates |
+| `listVersion` | the number of successful creates since the page loaded |
 
 - A create and a restore never run together from one tab. A backup taken during a restore could capture partly restored data.
 - The state is at module level because a request continues after the user leaves the screen. State held in the component was rejected: it would enable the buttons again too early.
@@ -38,7 +38,7 @@ Cluster membership, the backups and the restore itself belong to [go-quicbaas](h
 `BackupView.svelte` keeps the rest:
 
 - Each list request takes a number from `listGen`. Only the newest request writes the list or its error.
-- `busy` holds the ID of every backup with a verify or delete in progress, so one row's action does not enable another row's buttons.
+- `busy` holds the ID of every backup with a verify or delete in progress, so one row's action does not enable another row's buttons. It lives in the component, so leaving the screen forgets it while the request continues.
 - The list has no offset. The screen asks for 100, and asks again with the limit set to `total_count` when that is larger. A list still shorter than `total_count` means that records could not be read, and the screen says how many.
 
 ## Nodes and the session
