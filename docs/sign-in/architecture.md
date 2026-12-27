@@ -1,6 +1,6 @@
 # Sign-in architecture
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 ## Problem
@@ -17,6 +17,7 @@ Several tabs share the same browser storage, and another tab can renew, replace 
 | Request wrapper | [authFetch.ts](../../cmd/quicbaas/frontend/src/stores/authFetch.ts) | Recovery from a 401 |
 | Client | [sdkClient.ts](../../cmd/quicbaas/frontend/src/stores/sdkClient.ts) | Asks for a valid token on every request |
 | Passkey ceremonies | [webauthn.ts](../../cmd/quicbaas/frontend/src/lib/webauthn.ts) | Conversion between the browser's and the server's formats |
+| Application shell | [MainApp.svelte](../../cmd/quicbaas/frontend/src/views/MainApp.svelte) | The check at start, the redirect to the sign-in page, the `storage` listener, **Sign out** |
 | Pages | [LoginView.svelte](../../cmd/quicbaas/frontend/src/views/orchestrator/LoginView.svelte), [RegisterView.svelte](../../cmd/quicbaas/frontend/src/views/orchestrator/RegisterView.svelte), [InviteActivateView.svelte](../../cmd/quicbaas/frontend/src/views/security/InviteActivateView.svelte) | The three public routes |
 
 The status is `pending`, `authenticated` or `unauthenticated`.
@@ -69,7 +70,7 @@ sequenceDiagram
 | Outcome | Effect |
 |---|---|
 | No answer from the network | The session stays; the next request tries again |
-| Any error status, also a temporary one such as 503 | The session ends; the sign-in page shows the server's text, if any, and the HTTP status |
+| Any error status, also a temporary one such as 503 | The session ends; the reason holds the server's text, if any, and the HTTP status |
 | Accepted, but unreadable or without a token | The session ends: the frontend treats the old credential as spent |
 
 `authFetch.ts` handles a 401 that arrives anyway.
@@ -77,18 +78,21 @@ When a refresh credential is held, it renews and repeats the request once.
 Without one, the 401 goes back to the caller.
 A second 401 ends the session, because a token issued a moment ago is not stale and another renewal could not help.
 This is what stops a renewal loop.
+If the renewal got no answer from the network, the repeat carries the old token, and a second 401 ends the session all the same.
 The wrapper acts only on requests to `/api/` on the page's own origin, and never on the renewal request.
 
 ## Ending a session
 
 `endSession` is the only way to become `unauthenticated`.
-It removes the credentials, clears the identity, moves the generation, sets the status and tells the stores.
+It removes the credentials, clears the identity, moves the generation, records the reason, sets the status and tells the stores.
 No code path can mark a tab signed out and keep its data.
 
 A failed renewal or repeated request ends the session through `endSessionIfCurrent`, and `validateSession` compares the session key before it applies its answer.
 Neither does anything when the user has signed in again meanwhile, in this tab or another.
 
 The other tabs notice through the browser's `storage` event and validate again.
+They find no token and end without a reason, so only the tab that ended the session shows one.
+When `validateSession` has to renew first and the renewal is refused, no reason shows either: the function then finds no token and ends the session a second time, with an empty reason.
 
 ## Trust boundaries
 
