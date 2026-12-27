@@ -205,6 +205,33 @@ test('startServer refuses a non-empty state directory it did not create', async 
   assert.deepEqual(processesNaming(stateDir), []);
 });
 
+test('startServer refuses a marker that is a symbolic link', async (t) => {
+  const { env, port, stateDir } = await scene(t);
+  const target = path.join(stateDir, '../outside');
+  const kept = path.join(stateDir, 'data/kept');
+  mkdirSync(path.dirname(kept), { recursive: true });
+  writeFileSync(target, 'outside');
+  writeFileSync(kept, 'kept');
+  symlinkSync(target, path.join(stateDir, '.core-server'));
+
+  await assert.rejects(startServer({ env, port, stateDir }), /\.core-server is not a regular file/);
+
+  assert.equal(readFileSync(target, 'utf8'), 'outside');
+  assert.equal(readFileSync(kept, 'utf8'), 'kept');
+  assert.deepEqual(processesNaming(stateDir), []);
+});
+
+test('startServer keeps the marker of a state directory it made before', async (t) => {
+  const { env, port, stateDir } = await scene(t);
+  await (await startServer({ env, port, stateDir })).stop();
+  const mark = path.join(stateDir, '.core-server');
+  writeFileSync(mark, 'kept');
+
+  await (await startServer({ env, port, stateDir })).stop();
+
+  assert.equal(readFileSync(mark, 'utf8'), 'kept');
+});
+
 test('startServer does not trust a server whose certificate its CA file did not sign', async (t) => {
   const { env, port, stateDir } = await scene(t, 'foreign-ca');
   await assert.rejects(startServer({ env, port, stateDir }), /exited with code 1 before it was ready/);

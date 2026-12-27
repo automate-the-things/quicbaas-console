@@ -145,6 +145,8 @@ test('a path that leaves dist is 404', async (t) => {
   const leaving = [
     '../secret', '%2e%2e/secret', '..%2fsecret', '%2E%2E%2Fsecret', 'assets/../../secret',
     '../dist-other/secret', 'link',
+    // Leave the build directory, named dist, and come back into it.
+    '../dist/index.html', '%2e%2e/dist/index.html', '..%2fdist%2findex.html', 'assets/../../dist/index.html',
   ];
   for (const name of leaving) {
     const response = await ask(front.url, `/ui/${name}`);

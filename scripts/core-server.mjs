@@ -14,7 +14,7 @@
 
 import { spawn } from 'node:child_process';
 import {
-  closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync,
+  closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync,
 } from 'node:fs';
 import https from 'node:https';
 import path from 'node:path';
@@ -84,15 +84,23 @@ export async function startServer({ deadlineMs = START_DEADLINE_MS, ...options }
 }
 
 // claimState makes state this script's: it creates the directory, or takes
-// one that is empty or that it made before, and marks it. It refuses any other
-// directory, whose files are not this script's to remove.
+// one that is empty and marks it, or one that it marked before. It refuses any
+// other directory, whose files are not this script's to remove, and a marker
+// that is not a regular file.
 function claimState(state) {
   mkdirSync(state, { recursive: true });
   const mark = path.join(state, STATE_MARK);
-  if (!existsSync(mark) && readdirSync(state).length > 0) {
-    throw new Error(`the state directory ${state} is not empty and core-server did not create it`);
+  // lstat: a symbolic link is not followed, so it is no marker of this script's.
+  const found = lstatSync(mark, { throwIfNoEntry: false });
+  if (found === undefined) {
+    if (readdirSync(state).length > 0) {
+      throw new Error(`the state directory ${state} is not empty and core-server did not create it`);
+    }
+    // 'wx' creates the marker or fails; it never follows or truncates anything.
+    writeFileSync(mark, '', { flag: 'wx' });
+  } else if (!found.isFile()) {
+    throw new Error(`${mark} is not a regular file: core-server did not create it`);
   }
-  writeFileSync(mark, '');
 }
 
 // launch starts the server without waiting for it. `exited` resolves to how

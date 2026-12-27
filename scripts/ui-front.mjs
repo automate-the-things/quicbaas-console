@@ -80,7 +80,12 @@ async function serveFile(root, req, res) {
   const [requestPath] = req.url.split('?', 1);
   try {
     const name = decodeURIComponent(requestPath.slice(UI_PATH.length)) || 'index.html';
-    // The real path resolves '..' and symbolic links before the check.
+    // Before path.join collapses it: '../dist/x' leaves a root named dist and comes back.
+    if (climbsOut(name)) {
+      answer(res, 404, 'not found');
+      return;
+    }
+    // The real path resolves symbolic links before the check.
     const file = await realpath(path.join(root, name));
     if (!inside(root, file)) {
       answer(res, 404, 'not found');
@@ -93,6 +98,19 @@ async function serveFile(root, req, res) {
     if (err instanceof URIError || NO_FILE_CODES.has(err.code)) answer(res, 404, 'not found');
     else answer(res, 500, err.message);
   }
+}
+
+
+// climbsOut tells whether the segments of name, in order, go above the
+// directory they start in at any point.
+function climbsOut(name) {
+  let depth = 0;
+  for (const segment of name.split('/')) {
+    if (segment === '..') depth -= 1;
+    else if (segment !== '' && segment !== '.') depth += 1;
+    if (depth < 0) return true;
+  }
+  return false;
 }
 
 // proxy sends the request to the upstream and its answer back, neither
