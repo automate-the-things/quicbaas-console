@@ -1,6 +1,6 @@
 # Console shell architecture
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 ## Problem
@@ -24,6 +24,12 @@ The shell has to keep protected screens out of the page until the session is `au
 Stores and screens reach the server through the client that `getSDKClient`
 ([sdkClient.ts](../../cmd/quicbaas/frontend/src/stores/sdkClient.ts)) builds on `@quicbaas/sdk`; see the
 [desktop GUI architecture](../desktop-gui/architecture.md).
+There are four exceptions:
+
+- [TenantBarrierView.svelte](../../cmd/quicbaas/frontend/src/views/security/TenantBarrierView.svelte) builds its own REST client for the barrier calls.
+- [SystemDashboard.svelte](../../cmd/quicbaas/frontend/src/views/SystemDashboard.svelte) calls `fetch` for health and version.
+- [CeremonyView.svelte](../../cmd/quicbaas/frontend/src/views/security/CeremonyView.svelte) calls `fetch` for the list of officers.
+- [auth.svelte.ts](../../cmd/quicbaas/frontend/src/stores/auth.svelte.ts) calls `fetch` to refresh the session.
 
 ## One gate
 
@@ -96,7 +102,7 @@ Live job events are a separate stream; see [factory-jobs](../factory-jobs/user.m
 ## What the shell does not do
 
 - It does not monitor the connection: the header badge is set at start and after sign-in or registration, and nothing clears it.
-- It does not apply the active tenant to the data, AI/ML, messaging, scheduler, secrets, key and certificate screens. `getSDKClient` builds the client without it.
+- It does not apply the active tenant to the data, AI/ML, messaging, scheduler, secrets, KMS, crypto and certificate screens, or to the backend, model and inference calls of the Inference screen. `getSDKClient` builds the client without it.
 - It does not remember the sidebar's width or the active tenant across a reload.
-- It has no separate page for an unknown address; it shows the placeholder view. An address with a damaged percent escape is not handled.
-- It does not clear the selected job when the address goes back to `#/jobs`; only the back control of the job page does.
+- It has no separate page for an unknown address; it shows the placeholder view, titled and highlighted as Overview. An address with a damaged percent escape is not handled.
+- It does not clear the selected job when the address goes back to `#/jobs`; the back control of the job page does, and so does a change of scope.
