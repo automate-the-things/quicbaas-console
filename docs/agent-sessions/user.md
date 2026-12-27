@@ -8,7 +8,19 @@ you can start one yourself. For a single prompt without a session, use [inferenc
 
 ## Before you start
 
-- Sign in ([sign-in](../sign-in/user.md)).
+- In the web console, sign in ([sign-in](../sign-in/user.md)). The desktop application has no sign-in and sends
+  no credential, so the server refuses its calls that need a signed-in user.
+- Your account needs these permissions on the server:
+
+  | To | Permission |
+  |---|---|
+  | See the list | `orchestrator:list` |
+  | Open and read a session | `orchestrator:list` and `orchestrator:status` |
+  | Choose a backend in the dialog | `orchestrator:backend_list` |
+  | Start a session, or move it to another account | `orchestrator:spawn` |
+  | Send a prompt | `orchestrator:prompt` |
+  | Close a session | `orchestrator:close` |
+
 - At least one backend must be registered. Fleet nodes are described in [agent-fleet](../agent-fleet/user.md).
 
 ## Screens
@@ -19,7 +31,8 @@ you can start one yourself. For a single prompt without a session, use [inferenc
 | `#/sessions/<session id>` | One session |
 
 The list filters by status (active, idle, closed, error), backend, role (worker, reviewer, triage),
-project and fleet node. You can also search it, and sort it by most columns. The newest session is first.
+project and fleet node. You can also search it by session ID, backend, model and status, and sort it by most
+columns. The newest session is first.
 The role comes from the job that started the session. A session you start
 yourself has no role.
 
@@ -37,7 +50,7 @@ yourself has no role.
 | Allow rotation to | Shown when you choose one account. Lists the accounts the session may move to |
 | Model | Overrides the backend's model |
 | Host affinity | Runs the session on one node |
-| Sandbox policy | Server policy, always a container, or a raw process |
+| Sandbox policy | Server policy, always a container, or a raw process. With "Required (container)" the session does not start when no container can run |
 | Attach QuicBaaS MCP endpoint | Gives the agent access to platform tools with its own certificate |
 | Append to the system prompt | Standing context for the whole session |
 | Initial prompt | Sent as the first turn |
@@ -47,6 +60,10 @@ default", "Static" and "Least usage".
 
 A session on one chosen account with nothing under **Allow rotation to** can never move to another
 account.
+
+If you cancel the dialog and open it again on the same page, **Backend** returns to the first one, and **Project**,
+**Account** and **Append to the system prompt** are empty again. The other fields keep what you entered. Check
+them all before you choose **Spawn**.
 
 If the dialog shows an error after you gave an **Initial prompt**, choose **Refresh** in the session list and
 look there before you try again. The session may have started and only the prompt failed.
@@ -62,8 +79,12 @@ look there before you try again. The session may have started and only the promp
   The log can show some events twice or out of order. It updates while the agent answers.
   The conversation updates when a prompt is recorded and when a turn ends, but not while **Load more turns** is
   shown.
-- **Conversation** loads up to 1,000 turns at a time. In a longer one, choose **Load more turns** until it is
-  gone to reach the newest. The page keeps the newest 2,000 turns that it loaded.
+- The server keeps the last 200 turns of a session, unless an administrator changed that number for the
+  tenant. When it has dropped older turns, the conversation starts with a note that says so. **Conversation**
+  loads up to 1,000 turns at a time, so with 200 it loads them all at once. With a higher number, choose
+  **Load more turns** until it is gone to reach the newest. The page keeps the newest 2,000 turns that it loaded.
+- The server cuts very long text at 64 KiB and ends it with `[truncated N bytes]`. The turn then shows
+  "N bytes were trimmed by the server's storage cap."
 - In the desktop application, new answers do not appear as they are written. They appear when the page opens
   the session again.
 
@@ -72,8 +93,8 @@ Disconnected. After a server restart or a lost connection the updates stop, and 
 change. They start again when the page next opens the session. If an answer does not come, reload the page: the
 server has kept it.
 
-Next to the badge are the initials of the operators attached to the session, up to five, and the number of any
-others. A panel shows the tenant, model, container, job, times, and the number of turns and events loaded. In a
+Next to the badge are the first two letters of the ID of each operator attached to the session, up to five, and
+the number of any others. A panel shows the tenant, model, container, job, times, and the number of turns and events loaded. In a
 narrow window, **Info** shows or hides a shorter version of it, without the container and the numbers.
 
 ## Send a prompt

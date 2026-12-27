@@ -18,7 +18,8 @@ views of the same transcript:
 | Conversation | The server folds the transcript into turns | 2,000 turns, newest kept |
 | Event log | Recorded events, then a live stream | 5,000 events. A live event past the bound drops the first one in the log, a page of recorded events drops the last ones |
 
-The server does the folding.
+The server does the folding. It keeps the last 200 turns of a session by default, and an administrator can change
+that bound for each tenant. The bounds in the table are the client's own.
 
 ## Component boundaries
 
