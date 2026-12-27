@@ -1,6 +1,6 @@
 # Desktop GUI user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 The console is one application that runs in a browser and in a desktop window.
@@ -39,11 +39,13 @@ To use another server from a browser, open that server's address.
 ## What differs on the desktop
 
 - The Fleet screen shows **Deploy node** only there, but deploying does not work yet; see [agent-fleet](../agent-fleet/user.md).
-- There is no sign-in at start.
+- There is no sign-in at start. **Sign out** is still in the header: it opens the sign-in page. To go on without signing in, close the application and start it again.
+- The tenant list in the header offers only `system`.
 - Live events of jobs and sessions do not arrive there. Open the page again to see the current state.
 - These screens show an error there, because the desktop application does not provide their functions: Workflows, Projects, Accounts, KV Store, Vectors, Time-Series, Objects, RAG, Embeddings, Messaging, Scheduler, IAM, KMS, Secrets, Certificates, Trust, Crypto Console, Dynamic Secrets, SSH Keys, Barrier, Ceremony, Cluster, Nodes and Backup. Use a browser for them.
-- Fleet and Tasks open there, but creating, claiming, completing, deleting and decomposing tasks fail, and so
+- Fleet and Tasks open there, but creating, claiming, completing and decomposing tasks fail, and so
   do registering, removing, disabling and enabling fleet nodes.
+- On Overview, KMS and Scheduler read `down`, so the banner says "Degraded". Workflows shows 0, and the cluster mode and nodes show a dash. This does not mean that the server has a fault.
 - Tenant Barrier lists no tenant there. Bootstrap, and the Daemon check and version on Overview, may be unavailable. Use a browser for them too.
 
 ## Troubleshooting

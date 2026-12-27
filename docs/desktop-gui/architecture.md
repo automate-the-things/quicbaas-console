@@ -42,7 +42,7 @@ Routes live in the hash for the same reason: neither host needs a rule for them.
 In a browser, the server decides what a request may do; see the [sign-in architecture](../sign-in/architecture.md).
 
 On the desktop the frontend sets the session to `authenticated` at start without asking the server, and does not watch other tabs.
-**Sign out** still ends that session and opens the sign-in page. Nothing sets it back until the page is loaded again.
+**Sign out** still ends that session and opens the sign-in page. Only a completed sign-in or a new page load sets it back.
 What a binding permits is decided in go-quicbaas, not here.
 
 ## Requests outside the client
