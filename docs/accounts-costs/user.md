@@ -12,6 +12,8 @@ Cost Tracking screen shows what was spent and holds the limits.
   those functions and shows an error there. The spend report, tenant limits and the cost of local models
   are available in both.
 - Sign in ([sign-in](../sign-in/user.md)) and select the tenant.
+- To add or change an account you need the tenant administrator role. An operator can view the accounts and
+  the spend report.
 - Have the provider's credential ready: a long-lived token, or a refresh token with its token endpoint.
 
 ## Screens
@@ -38,6 +40,7 @@ refresh token, use **Rotate credential** on an account with the policy "OAuth Re
      the access token are optional. Separate scopes with commas.
    - "Static Token" needs an access token. Nobody renews it for you.
 5. Tick **Make this the default account for its provider scope** if new sessions should use it.
+   The first account in a scope becomes the default even without the tick.
 6. Choose **Create**.
 
 Under **Advanced** you can set the variable that carries the token, an expiry time, and more environment
@@ -61,10 +64,10 @@ limits.
 |---|---|
 | Set as default | Makes an active account the default |
 | Edit billing, limits and session cap | Opens the settings below |
-| Rotate credential | Replaces the credential. The current one is never shown |
+| Rotate credential | Replaces the credential, including the values under **Advanced**: enter those again. The current one is never shown. The server refuses this for an account that takes its credential from a tenant secret |
 | View usage | Shows tokens used, in total and per agent. "unlimited" there means only that the server gave no budget; see the cost page for limits. Let the figures load before you open another account: a late answer can appear under the wrong name |
-| Revoke | Takes the account out of use at once. There is no confirmation |
-| Delete | Asks first, then removes the account and its credential. Running sessions are not affected |
+| Revoke | Stops new use of the account at once, for good: to use the login again, add a new account. A session that already runs on it is not ended. There is no confirmation |
+| Delete | Asks first, then removes the account and its credential. Running sessions are not affected. If it was the default, no other account takes its place: choose a new default |
 
 The edit dialog holds:
 
@@ -74,7 +77,8 @@ The edit dialog holds:
 - **Monthly fee ($)**: for subscriptions only. Clear the fee before you choose another billing mode;
   otherwise the change is refused.
 - **Max concurrent sessions**: blank or 0 means no cap.
-- **Spend limits**: when one is used up, the account takes no new work until the window frees.
+- **Spend limits**: when one is used up, the account takes no new work, and a running session on it gets
+  no further turn, until the window frees.
 
 ## Read the cost page
 
@@ -118,9 +122,9 @@ tokens**, **Max $ (list price)** or both; 0 means not capped. Each window needs 
 
 | Limit on | Where | When it is used up |
 |---|---|---|
-| Account | Accounts, edit button | The account takes no new work |
+| Account | Accounts, edit button | The account takes no new work, and its running sessions get no further turn |
 | Tenant | Cost page at tenant level, **Edit limits** | New work of the whole tenant waits |
-| Agent | Cost page, choose the agent under **By Agent**, then **Edit limits** | A pool uses its next agent; work for this agent alone waits |
+| Agent | Cost page, choose the agent under **By Agent**, then **Edit limits** | A pool uses its next agent; a task for this agent alone waits, and a new session on it alone is refused |
 | Project | The project's dialog ([project-admin](../project-admin/user.md)) | See that page |
 
 For a tenant or an agent, choose **Save limits**. For an account or a project, choose **Save** in its
@@ -148,8 +152,8 @@ A window of a tenant or a project that is used up shows "spent — admission def
 Under **Local inference cost** set the **Electricity price ($/kWh)**. Choose **Engine** to add an engine, and
 enter its name and its power draw in watts. Then choose **Save**. With an empty price the server uses its
 configuration or its default. The panel shows the price in force and where it comes from. "Inherited:" lists the
-engine draws that you did not set here. A measured value from a node is
-used instead of the draw you enter here.
+engine draws that you did not set here. A draw of 0 turns off electricity costing for that engine. A measured
+value from a node is used instead of the draw you enter here.
 
 ## Troubleshooting
 
@@ -159,12 +163,13 @@ used instead of the draw you enter here.
 | "No accounts match the current filter." | Clear the search text and the filters |
 | An account shows part of an ID instead of its project's name | The page could not load that project's name. The account is not affected |
 | Account status `error` | The reason is shown on the account. If the credential is the cause, use **Rotate credential** |
+| Account status `limited` | The provider's usage limit is reached. The account returns to use by itself when that limit resets |
 | Account status `awaiting_credential` | Enter its first credential at the top of the Accounts page |
 | **Set as default** is disabled | The account is already the default, or is not active |
 | "Create failed:", "Rotate failed:", "Save failed:", "Saving the credential failed:" | The message gives the reason. Your input is kept |
 | "Set default failed:", "Revoke failed:", "Delete failed:", "Failed to load usage:" | The message gives the reason. Try again |
 | "This deployment is not recording provider consumption, so spend cannot be reported." | The server keeps no spend records. Ask an administrator |
-| "You do not have permission to view spend: this account lacks orchestrator:status." | Ask an administrator for that permission. A refused save of limits or local model costs shows the same kind of message, and the permission you lack can then be another one |
+| "You do not have permission to view spend: this account lacks orchestrator:status." | Ask an administrator for access. The message always names `orchestrator:status`, but the spend report needs `spend_report:read`, saving the tenant's limits needs `spend_policy:write`, and saving the local model costs needs `cost_settings:write` |
 | "Could not load spend:", "Could not read spend:" | The message gives the reason. If you changed the tenant, choose **Tenant** under **Scope**: the page keeps the scope of the tenant you left |
 | "No spend recorded" | Nothing was charged in this scope and period |
 | "caps nothing: set tokens, dollars or both." | Give the window a cap, or remove it |
