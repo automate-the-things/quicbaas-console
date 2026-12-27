@@ -15,7 +15,7 @@
 
 <!--
   DynamicSecretsView renders an operator console for Dynamic Secrets:
-  credential-generation role CRUD, on-demand credential generation, and
+  listing, creating and deleting roles, on-demand credential generation, and
   lease renewal/revocation. It uses these verbs of the SDK's dynamicSecrets
   client: create-role, list-roles, delete-role, generate, list-leases,
   renew-lease, revoke-lease.

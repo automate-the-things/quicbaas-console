@@ -26,8 +26,8 @@
  * logged in (the login views fetch it to run the passkey/PIV handshake). We
  * therefore cannot bake a static bearer token into the config at construction
  * time. Instead we pass a token *factory* (`() => getValidAccessToken()`),
- * which the SDK invokes lazily on every request. After setAuthenticated() persists the
- * access token to localStorage, every subsequent authenticated call — orchestrator,
+ * which the SDK invokes lazily on every request. After setAuthenticated()
+ * persists the access token to localStorage, every subsequent authenticated call — orchestrator,
  * KMS, IAM, vectors, etc. — automatically attaches `Authorization: Bearer <token>`
  * with the current token. Public endpoints (login/begin, invite GET, public
  * health) simply run before a token exists; the factory returns '' and the SDK
