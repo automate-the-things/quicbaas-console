@@ -518,19 +518,6 @@ function persistAccessToken(
 }
 
 /**
- * Commit a completed renewal for the session identified by `forGeneration`.
- *
- * The three writes a successful renewal makes — the access token, the rotated
- * refresh credential, and the authenticated status — happen together or not at
- * all. They are here, in one place, under one test, because a late response must
- * commit NOTHING: leaving the status or the refresh credential behind while
- * skipping the access token would be a session half-resurrected, which is worse
- * than either outcome on its own.
- *
- * Returns the committed token, or '' when the session moved on while the server
- * was answering.
- */
-/**
  * Store the refresh credential a session was issued, or CLEAR the slot when it
  * was issued none.
  *
@@ -562,6 +549,19 @@ function persistRefreshToken(token: string | undefined): void {
   window.localStorage.setItem(REFRESH_TOKEN_KEY, issued);
 }
 
+/**
+ * Commit a completed renewal for the session identified by `forGeneration`.
+ *
+ * The three writes a successful renewal makes — the access token, the rotated
+ * refresh credential, and the authenticated status — happen together or not at
+ * all. They are here, in one place, under one test, because a late response must
+ * commit NOTHING: leaving the status or the refresh credential behind while
+ * skipping the access token would be a session half-resurrected, which is worse
+ * than either outcome on its own.
+ *
+ * Returns the committed token, or '' when the session moved on while the server
+ * was answering.
+ */
 function commitRenewal(
   forGeneration: number,
   next: string,
@@ -580,12 +580,6 @@ export interface AuthTokens {
   refresh_token?: string;
 }
 
-/**
- * Persist tokens and flip the in-tab status to 'authenticated'. Called by
- * every login-completion path (passkey, PIV, self-register) the instant the
- * server confirms the session, so the MainApp route guard no longer bounces
- * the freshly-signed-in user back to /login.
- */
 /**
  * The ONLY assignment to `status` in this module.
  *
@@ -653,6 +647,12 @@ function applyStatus(next: AuthStatus, reason = ''): void {
   writeStatus(next);
 }
 
+/**
+ * Persist tokens and flip the in-tab status to 'authenticated'. Called by
+ * every login-completion path (passkey, PIV, self-register) the instant the
+ * server confirms the session, so the MainApp route guard no longer bounces
+ * the freshly-signed-in user back to /login.
+ */
 export function setAuthenticated(tokens: AuthTokens): void {
   // No await between deciding and writing, so the generation in hand IS the one
   // this is authorised against and the test cannot fail. Passing it anyway is

@@ -19,7 +19,10 @@
   Actions:
     - List keys (algorithm, status, created)
     - Create Key dialog (algorithm selector, usage)
+    - Set the default key per row
+    - View key versions per row
     - Rotate key per row
+    - Enable or disable key per row
     - Delete key per row (confirm dialog)
 -->
 <script lang="ts">

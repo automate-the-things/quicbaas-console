@@ -19,7 +19,7 @@
   Props:
     scope     — The SSH scope (user | tenant | service). Shown read-only.
     owner     — Derived owner string for the active scope. Shown read-only.
-    onClose   — Called when the user cancels or after successful creation.
+    onClose   — Called when the user cancels; success calls only onCreated.
     onCreated — Called with the created SSHKey on success.
 -->
 <script lang="ts">
