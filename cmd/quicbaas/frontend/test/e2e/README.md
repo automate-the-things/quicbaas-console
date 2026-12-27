@@ -15,7 +15,7 @@ Flow words: render, list, create, edit, delete, detail, error (validation or fai
 <!-- coverage-matrix:start -->
 | Route | Hash paths | Flows covered | Not yet covered | Specs |
 | --- | --- | --- | --- | --- |
-| `login` | `#/login` | render, nav (Sign in link), passkey login | error (failed login) | `register.spec.ts`, `bootstrap_activate.spec.ts` |
+| `login` | `#/login` | render, nav (Sign in link) | passkey login (its test first activates an invite, see `invite-activate`), error (failed login) | `register.spec.ts`, `bootstrap_activate.spec.ts` |
 | `register` | `#/register` | render, create (registration begin), error (form validation, Try again) | none | `register.spec.ts` |
 | `dashboard` | `#/`, `#/dashboard` | render, nav | error | `dashboard_layout.spec.ts`, `dashboard.spec.ts`, `light_theme_contrast.spec.ts` |
 | `orchestration` | `#/orchestration` | render, list (counts and breakdowns), nav (All jobs, Fleet) | error | `orchestrator_dashboard_view.spec.ts`, `dashboard_layout.spec.ts`, `dashboard.spec.ts`, `sidebar_nav.spec.ts` |
@@ -57,7 +57,7 @@ Flow words: render, list, create, edit, delete, detail, error (validation or fai
 | `cluster` | `#/cluster` | render, detail (mode, node, shards) | error | `cluster_view.spec.ts`, `bug_regressions.spec.ts`, `light_theme_contrast.spec.ts` |
 | `nodes` | `#/nodes` | render, list (rows, shard leaders and Total matched to the daemon's GET /api/v1/cluster/nodes), nav | list with several members (the shared e2e daemon is a single node; covered by NodesView.test.ts) | `nodes_view.spec.ts` |
 | `backup` | `#/backup` | render, list, create (full backup), detail (verify), edit (restore after the confirm dialog), delete, gated, nav (sidebar entry not marked soon) | error (a failed create or restore) | `backup_view.spec.ts` |
-| `invite-activate` | `#/invite/:tenant/:token` | render, detail (invite metadata), create (passkey registration), error (invalid token) | none | `bootstrap_activate.spec.ts` |
+| `invite-activate` | `#/invite/:tenant/:token` | none: `bootstrap_activate.spec.ts` opens `#/invite/<token>` without the tenant, which resolves to `not-found` | render, detail (invite metadata), create (passkey registration), error (invalid token) | `bootstrap_activate.spec.ts` |
 | `connection` | `#/connection` | render (read-only transport and daemon address; no address input or Apply), nav (sidebar entry not marked soon) | none | `connection_view.spec.ts` |
 | `not-found` | any unmapped path | an unmapped hash does not render the activation view | render (the not-found view itself) | `bootstrap_activate.spec.ts` |
 <!-- coverage-matrix:end -->
