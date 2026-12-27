@@ -14,7 +14,7 @@
 /**
  * The two halves of every filter field have to agree with the SERVER, and
  * they are different names: the field is SENT as `param` and COUNTED under
- * `facetKey`. The endpoint contract is fixed in
+ * `facetKey`. The endpoint contract is fixed in go-quicbaas's
  * docs/software-factory/api.md — `?project_id=` narrows and
  * `facets.project_id` counts — while the field's own `key` is a UI name used
  * in links, and defaults to standing in for both.

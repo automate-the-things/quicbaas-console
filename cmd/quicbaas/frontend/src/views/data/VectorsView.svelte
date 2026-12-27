@@ -14,9 +14,9 @@
 -->
 
 <!--
-  VectorsView lists vector namespaces (collections), allows creating a new
-  namespace, and provides a similarity search interface for any namespace.
-  Mirrors the `quicbaas vector search/index/create` CLI surface.
+  VectorsView lists vector namespaces (collections), creates and deletes them,
+  and provides a similarity search interface for any namespace. It does not
+  index vectors.
 -->
 <script lang="ts">
   import PageHeader from '../../components/core/PageHeader.svelte';

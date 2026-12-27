@@ -2,9 +2,9 @@
   DeployFleetNodeDialog collects the flag surface for `quicbaas fleet deploy`
   and forwards the request to the SDK client's orchestrator.deployFleetNode.
 
-  The dialog is only mounted when the active SDK transport is 'wails' —
-  other transports reject deploy with DeployNotSupportedError, so the
-  button that opens this dialog is gated upstream.
+  FleetList always mounts the dialog and shows the button that opens it only
+  when the active SDK transport is 'wails': other transports reject deploy
+  with DeployNotSupportedError.
 
   Auth method radio:
     - private-key  → local private key file path (original behaviour)

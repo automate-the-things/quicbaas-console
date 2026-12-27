@@ -1,6 +1,7 @@
 <!--
   DAGGraph renders an ECharts graph visualization of job work items as nodes
-  with dependency edges. Nodes are colored by status/priority.
+  with dependency edges. A node's color says whether the item is
+  parallelizable, and its size grows with the priority.
 -->
 <script lang="ts">
   import * as echarts from 'echarts/core';

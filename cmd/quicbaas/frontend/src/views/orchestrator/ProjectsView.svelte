@@ -935,7 +935,7 @@
               {/if}
             </div>
 
-            <!-- Tenant + timestamps -->
+            <!-- Short project ID -->
             <div class="hidden shrink-0 items-center gap-4 text-xs text-base-content/60 sm:flex">
               <span class="font-mono" title={project.id}>{project.id.slice(0, 8)}&hellip;</span>
             </div>

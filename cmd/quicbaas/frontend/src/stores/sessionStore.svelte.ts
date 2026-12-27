@@ -398,8 +398,9 @@ export async function refreshSessions(): Promise<void> {
  * Sessions table pages through the rest — so a row opened from page three
  * names a session this store has never seen, and a detail route that looked
  * only at the cache answered "Session not found" for a session that plainly
- * exists. The listing searches on the session id (docs/software-factory/api.md),
- * which makes the miss one request rather than a walk through every page.
+ * exists. The listing searches on the session id (go-quicbaas's
+ * docs/software-factory/api.md), which makes the miss one request rather
+ * than a walk through every page.
  *
  * Returns null when nothing matches or the read fails: the route renders its
  * own "not found" rather than an empty detail page.
