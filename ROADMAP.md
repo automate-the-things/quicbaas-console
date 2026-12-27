@@ -5,7 +5,7 @@
 
 ## Mission
 
-Give operators one console, in the browser and on the desktop, to run and administer go-quicbaas.
+Give operators one console in the browser, and screens that other applications can mount, to run and administer go-quicbaas.
 Build, test and release that console from this repository, apart from the server.
 
 ## Milestones
@@ -61,4 +61,7 @@ None.
 - Upstream: go-quicbaas `@quicbaas/sdk` — pinned: none — needed: 0.16.24-alpha, published
 - Upstream: go-quicbaas `@quicbaas/svelte-security` — pinned: none — needed: a release asset, built and at the SDK's version — tracked in [#1](../../issues/1)
 - Upstream: go-quicbaas server release for the end-to-end suites — pinned: 0.16.2-alpha — needed: the SDK's release, 0.16.24-alpha, built with the REST API and UI — tracked in [#1](../../issues/1)
-- Downstream: go-quicbaas will take this repository's build output into its server and desktop application
+- Upstream: the `console-kit` repository — pinned: none — needed: its first release
+- Upstream: qrdb-console and xkms-console — pinned: none — needed: the first release of their screens packages
+- Upstream: go-qrdb's sign-in package and go-xkms's package for the passkey and PIV proofs — pinned: none — needed: their first release
+- Downstream: go-quicbaas will embed this repository's build output in its server, in a build under the tag `webui`; the desktop app of its client will mount the released screens
