@@ -1,6 +1,6 @@
 # RAG and embeddings: user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 Two screens, in the **AI/ML** section of the sidebar, work with retrieval and embeddings.
@@ -30,17 +30,17 @@ Paging, sorting and searching in tables are described in the [console guide](../
 ### Run a query
 
 1. Under **Query RAG**, fill in **Namespace** and **Query**.
-2. Optionally change **Top-K**, the most passages to return (10), and **Min Score**, the lowest score to accept (0.7).
+2. Optionally change **Top-K**, the most passages to return (10), and **Min Score**, the lowest score to accept, from 0 to 1 (0.7).
 3. Press **Run Query**.
 
 The result shows the number of chunks and tokens, with "truncated" when the context was cut short.
-**Citations**, when the server returns any, lists each passage's file, lines and score, and **Context** shows the assembled text.
+**Citations**, when the server returns any, lists each passage's file, lines and score as a percentage, and **Context** shows the assembled text.
 **Clear**, offered once there is a result, removes the result and the query text. Queries are not kept: there is no history.
 
 ### Work with documents
 
 Under **Documents**, fill in **Namespace** and press **List**.
-The table shows the first 100 documents; the line above it gives the total. There is no control to load the rest.
+The table shows the first 100 documents, each with its ID, namespace, the start of its content and its timestamp. The line above it gives the total. There is no control to load the rest.
 
 Both actions below always work in the namespace `default`, whichever namespace is listed, and report success even
 when nothing happened. Use them only when you listed `default`. For another namespace, use another client of the server.
@@ -62,7 +62,7 @@ Do not use it; index documents by another client of the server.
 
 ### Manage providers
 
-**Providers** lists each provider's name, type, model, dimensions and status. The default provider carries a "default" badge.
+**Providers** lists each available provider's name, type, model, dimensions and status. The default provider carries a "default" badge.
 
 - **See the details:** click the provider's name. The dialog shows its limits, address, timeout, latency, success and error counts, and the last error if there is one.
 - **Make it the default:** press the star button, or **Set as Default** in the details. The default provider has neither.
@@ -73,7 +73,7 @@ Providers cannot be added, edited or removed on this screen.
 
 ### Generate an embedding
 
-Fill in **Input Text**, choose a **Provider (optional)** or keep **Server default**, then press **Generate**.
+Under **Generate Embedding**, fill in **Input Text**, choose a **Provider (optional)** or keep **Server default**, then press **Generate**.
 The result shows the first 8 values and how many more there are. When the server sends details with the result, it also shows the dimensions, the provider, the model and whether it came from the cache. The full vector cannot be copied or downloaded here.
 
 ### See the cache statistics
@@ -86,12 +86,13 @@ The server does not report the capacity and the evictions yet, so both show 0.
 
 | What you see | Meaning | What to do |
 |---|---|---|
-| "Namespace is required." or "Query text is required." | A field of the query, or the **Namespace** under **Documents**, is empty. | Fill it in. |
+| "Namespace is required." or "Query text is required." | A field of the query, or the **Namespace** under **Documents** or in the **Ingest Document** dialog, is empty. | Fill it in. |
 | "Query failed: …" | The server refused or failed the query. The screen has no separate notice for a server without RAG. | Read the reason in the message. |
 | "Failed to load documents: …" | The document list could not be read. | Press **List** again. |
 | "Delete failed: …" or "Reindex failed: …" | The request failed. | Read the reason in the notification. |
 | "No embedding providers registered." | The server reports no available provider. | Configure one on the server. |
 | "Failed to load providers: …" | The provider list could not be read. | Press **Refresh**. |
+| "Failed to load provider details: …" | The details of one provider could not be read. | Close the dialog and click the name again. |
 | "Failed to load cache statistics: …" | The cache statistics could not be read. | Press **Refresh**. |
 | "Provider list timed out. Use Refresh to reload." or "Cache statistics timed out. Use Refresh to reload." | No answer within 10 seconds. | Press **Refresh**. |
 | "Cache not configured" | The server answered that the embedding service is unavailable. **Clear Cache** is off. | Check the service on the server. |
