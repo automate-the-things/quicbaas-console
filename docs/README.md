@@ -4,6 +4,7 @@
 > Index of the documents in this folder. It describes this repository's own documents.
 
 - [SPEC.md](SPEC.md): the requirements contract, with the status of each feature it lists.
+- [ROADMAP.md](../ROADMAP.md): the order of the work, and what each feature waits on.
 - [plans/](plans/): one implementation plan per planned feature, named after its issue number.
 
 ## Features
