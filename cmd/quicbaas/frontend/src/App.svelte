@@ -15,7 +15,7 @@
 
 <!--
   App is the top-level state machine. It handles:
-    loading - SDK and theme initializing
+    loading - Theme being applied, connection marked as up
     app     - Fully ready, MainApp rendered
     error   - Unrecoverable startup failure with retry
 -->

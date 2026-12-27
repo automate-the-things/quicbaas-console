@@ -46,8 +46,9 @@
   let loadError = $state('');
   let highlightedName = $state('');
 
-  // The keys are the SERVER's sort fields (docs/software-factory/api.md); a
-  // column it does not order by is not marked sortable.
+  // The keys are the SERVER's sort fields (go-quicbaas's
+  // docs/software-factory/api.md); a column it does not order by is not marked
+  // sortable.
   const TABLE_COLUMNS: Column<WorkflowDefinition>[] = [
     { key: 'name', label: 'Name', sortable: true, searchable: true },
     { key: 'description', label: 'Description', searchable: true },

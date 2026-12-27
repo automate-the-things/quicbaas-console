@@ -7,9 +7,9 @@
 
   The sort column names are the server's allow-list, which is why Status sorts
   on `state` and Last Active on `last_activity`: those are the fields the
-  endpoint orders by (docs/software-factory/api.md). Container has no server
-  sort and is therefore not sortable, rather than sorting one page locally and
-  looking like it sorted the collection.
+  endpoint orders by (go-quicbaas's docs/software-factory/api.md). Container has
+  no server sort and is therefore not sortable, rather than sorting one page
+  locally and looking like it sorted the collection.
 
   Each row carries the ROLE the session played — worker, reviewer, triage —
   beside the backend and model running it. The row says so itself: the listing
@@ -77,8 +77,9 @@
   // ---------------------------------------------------------------------------
   // The page loader
   //
-  // `reloadKey` carries the tenant and the two filters, so a change to any of
-  // them re-asks the server instead of re-cutting rows the table is holding.
+  // `reloadKey` carries the tenant and the refresh tick, so a change to either
+  // re-asks the server. The filters are not in it: they reach loadSessions
+  // through the page request's `filters`.
   // ---------------------------------------------------------------------------
 
   // refreshTick is how the Refresh button re-asks: the table re-reads when the

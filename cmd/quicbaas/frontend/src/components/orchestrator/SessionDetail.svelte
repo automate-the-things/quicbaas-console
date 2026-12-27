@@ -7,8 +7,9 @@
     runner of the session's job) + backend chip and model + status badge +
     Rotate-account + Close-confirm + Prompt-modal
   - Right-side metadata panel: tenant, model, container_id, job, created_at,
-    last_active
-    (collapsible on narrow viewports via a toggle button)
+    last_active, and how many turns and events are loaded
+    (on narrow viewports a toggle button opens a shorter panel, without the
+    container, turns and events)
   - Body: Conversation | Event Log tabs
       Conversation — SessionConversation, the transcript folded into turns,
       and what an operator opened the page to read. Selected by default.

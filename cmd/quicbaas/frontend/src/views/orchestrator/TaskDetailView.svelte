@@ -3,10 +3,11 @@
 
   Layout:
   - Header: subject, status pill, forge issue link, project, Back + Reload
-  - State card: status, block kind, priority, assignee, provenance, timestamps
+  - State card: status, priority, assignee, provenance, timestamps
   - Attempts card: charged / budget, dispatched, refunds, deferral
   - "Waiting on a person" box when the task is blocked or failed, with the
-    recorded reason — or an explicit statement that none was recorded
+    recorded reason — or an explicit statement that none was recorded — and,
+    for a blocked task, the block kind
   - Jobs card: every attempt at this task, the open one first
   - Pull requests card: delivered pull requests from the output artifacts
   - Issue body (the task description) in a collapsible block

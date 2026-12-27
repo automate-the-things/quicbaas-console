@@ -9,7 +9,7 @@ import { chromiumLaunchOptions } from './test/e2e/fixtures/browser.ts';
 //   chromium-no-backend
 //     Runs every spec EXCEPT session_lifecycle.spec.ts.
 //     Works against the daemon started with --embedded-fleet-node --embedded-fleet-node-backend ollama.
-//     Expected result: 0 skipped, 0 failed.
+//     Expected result: 0 failed; skips depend on the node.
 //     Run by: npx playwright test --project=chromium-no-backend
 //
 //   chromium-acp

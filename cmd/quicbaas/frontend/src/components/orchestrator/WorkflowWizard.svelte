@@ -5,8 +5,7 @@
   called with the assembled WorkflowDefinition when the operator submits, and
   a `onCancel` callback when they abandon the wizard.
 
-  State is managed purely via Svelte 5 runes so the parent can keep it alive
-  across tab switches.
+  The state belongs to the mounted wizard and is lost when it unmounts.
 -->
 <script lang="ts">
   import {
@@ -57,7 +56,7 @@
   ] as const;
 
   // ---------------------------------------------------------------------------
-  // Wizard state — all module-level so parent can preserve across tab switches
+  // Wizard state — per mounted wizard, lost when it unmounts
   // ---------------------------------------------------------------------------
 
   let currentStep = $state(0);
@@ -464,7 +463,7 @@
   }
 
   function goToStep(n: number): void {
-    // Allow jumping backwards freely; only allow forward if all prior steps valid.
+    // Only goes backward; next() is the way forward, one valid step at a time.
     if (n < currentStep) {
       currentStep = n;
       submitError = '';

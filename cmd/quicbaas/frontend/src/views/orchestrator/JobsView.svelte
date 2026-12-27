@@ -115,7 +115,8 @@
     });
   }
 
-  // The keys are the SERVER'S sort fields (docs/software-factory/api.md).
+  // The keys are the SERVER'S sort fields (go-quicbaas's
+  // docs/software-factory/api.md).
   // Iteration and Progress are not among them and therefore do not sort.
   const COLUMNS: Column<JobStatus>[] = [
     { key: 'job_id', label: 'Job ID', sortable: true, searchable: true },

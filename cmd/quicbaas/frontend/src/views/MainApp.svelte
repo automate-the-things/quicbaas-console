@@ -507,11 +507,6 @@
   // effect block above; no duplicate validation here.)
 
   // Active session for the session-detail route (looked up from store).
-  // `$derived.by(fn)` evaluates the function reactively and stores the
-  // RESULT — `$derived(fn)` would store the function reference itself,
-  // which forces every read site to invoke it and creates a fresh function
-  // identity on each parent render (a major source of cascading effect
-  // re-runs in this app).
   // THE LIST IS A PAGE, so the routed session may not be on it: a row opened
   // from page three of the Sessions table names a record this store has never
   // read, and looking only in the cache answered "Session not found" for a

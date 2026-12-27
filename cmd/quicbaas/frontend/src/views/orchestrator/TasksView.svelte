@@ -138,9 +138,10 @@
 
   /**
    * What the table's headers say and which of them sort. The keys are the
-   * SERVER's sort fields (docs/software-factory/api.md); a column the endpoint
-   * does not order by is not marked sortable, because sorting the twenty-five
-   * rows in hand would look exactly like sorting the collection.
+   * SERVER's sort fields (go-quicbaas's docs/software-factory/api.md); a column
+   * the endpoint does not order by is not marked sortable, because sorting
+   * the twenty-five rows in hand would look exactly like sorting the
+   * collection.
    *
    * The kanban board below uses the store's collection and none of this: a
    * board has no columns to sort.

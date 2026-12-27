@@ -1,9 +1,11 @@
 <!--
   FleetList renders a grid of fleet nodes with live status.
   Header provides:
-    - "+ Register node" button (left) — opens RegisterFleetNodeDialog
-    - "Deploy node" area (right) — owned by the other node, rendered
-      via a slot so that node can inject its button without touching this file.
+    - "Register node" button — opens RegisterFleetNodeDialog
+    - "Deploy node" button, on the Wails transport only — opens
+      DeployFleetNodeDialog
+    - deploySlot, for extra header content from the parent
+    - refresh button
   Each card has a "Remove" action that confirms before deregistering the node.
 -->
 <script lang="ts">
@@ -27,8 +29,7 @@
   import type { RemoveFleetNodeRequest } from '@quicbaas/sdk';
 
   let {
-    // deploySlot allows the Deploy node button (other node's work) to
-    // be injected in the header without modifying this component's internals.
+    // deploySlot lets the parent add content to the header.
     deploySlot,
   }: {
     deploySlot?: import('svelte').Snippet;
@@ -59,7 +60,7 @@
     return 'border-base-300/50';
   }
 
-  // Unique backends across all nodes.
+  // Reads one node's backend.
   const uniqueBackends = $derived(
     (a: FleetNode): string => a.backend,
   );
@@ -71,9 +72,9 @@
   // what a card shows and the wrong shape for "which three are offline". The
   // search and the facets are therefore the same controls every list in this
   // app has — FilterBar, the same URL grammar (`#/fleet?fleet_status=offline`)
-  // — over the collection the store holds rather than over a server page: the
-  // fleet listing is read whole, so the counts are exact and nothing is
-  // hiding on a page two that does not exist.
+  // — but they work on the nodes the store holds. The store asks for the
+  // fleet without a limit and gets the server's first page, so in a larger
+  // fleet the search and the counts miss the nodes beyond it.
   // ---------------------------------------------------------------------------
 
   /** The facet fields, and how each reads its value off a node. */

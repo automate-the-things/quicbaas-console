@@ -15,9 +15,9 @@
 
 <!--
   RAGView provides retrieval-augmented generation operations:
-  - Lists recent query history (in-session, no persistence)
-  - Ingest Document dialog: namespace + text paste
   - Query panel: namespace + query text → top-K chunks with citations
+  - Documents panel: list, delete and reindex the ingested documents
+  - Ingest Document dialog: namespace + pasted text or an uploaded text file
 -->
 <script lang="ts">
   import PageHeader from '../../components/core/PageHeader.svelte';

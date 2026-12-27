@@ -1,4 +1,5 @@
-// Tests of svelte-check-baseline.mjs: run by the frontend's lint script.
+// Tests of svelte-check-baseline.mjs: run by `make lint` (the Makefile's
+// scripts-lint, node --test).
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

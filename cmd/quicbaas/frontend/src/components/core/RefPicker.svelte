@@ -529,7 +529,7 @@
     </div>
     <!-- A click outside closes the popover without a global listener leak: a
          full-viewport transparent button below the panel, above everything
-         else — the same pattern DataTable's row menus use. -->
+         else. -->
     <button
       type="button"
       class="fixed inset-0 z-20 cursor-default"
