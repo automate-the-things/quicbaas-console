@@ -1,6 +1,6 @@
 # Barrier and ceremony: user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-24
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 The barrier encrypts the server's stored data. While it is sealed, data operations do not run. Each
@@ -52,6 +52,9 @@ initialized.
 | PKCS#11 or a cloud or Vault KMS | Nothing on this screen. The server unseals itself if it was built with support for the strategy; the released server is not. Ask the server's operator |
 | Disabled | Nothing. Data is not encrypted at rest |
 
+For TPM 2.0, PKCS#11 and the KMS strategies the screen says that no operator action is required, even while
+the barrier is sealed. Go by the badge: "Auto-unseal active" appears only when the barrier is unsealed.
+
 This screen has no control to seal the barrier.
 
 ## Initialize a Shamir system barrier
@@ -82,7 +85,7 @@ tenant, although the screen offers the actions for every tenant in the list.
 Do not choose shamir here unless your officers already have a way to claim their shares outside the
 console. The server seals each share to an officer and sends only the counts, and the console has no control
 to claim a share of a tenant's barrier. The screen still asks you to store the shares and then shows an error
-or an empty panel. The barrier exists at that point: reload the page to see its state.
+or an empty panel. The barrier exists at that point: reload the page and choose the tenant again to see its state.
 
 To unseal, enter the passphrase, or shares until the threshold is reached. **Seal** seals the tenant's
 barrier at once, with no confirmation. It is offered for an initialized, unsealed barrier whose strategy is
@@ -97,8 +100,8 @@ Neither a lost passphrase nor lost shares can be recovered from the console.
 - **Enroll External Officer** takes a **Username**, a **Kind** (cert or pubkey), a **Share index**, an
   **Auth factor** and the certificate or public key, pasted or uploaded. All fields are required; the
   form says so when one is missing.
-- The claim certificate form and **Claim Share** each take a username, the server's challenge and a
-  base64 signature over it.
+- The claim certificate form and **Claim Share** each take a username, the server's challenge in
+  hexadecimal and a base64 signature over it.
 
 The claim forms complete a claim; they do not run one from start to finish:
 
