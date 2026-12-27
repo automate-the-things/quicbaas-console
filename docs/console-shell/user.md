@@ -1,6 +1,6 @@
 # Console shell user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 The shell is everything around a screen: the sidebar, the header, the footer, the tables and the object pickers.
@@ -36,13 +36,22 @@ A red number beside **Needs you** counts what is waiting for an operator. It is 
 **Toggle sidebar** in the header reduces the sidebar to icons.
 On a narrow screen the sidebar is a drawer: it starts closed, and closes when you pick an entry or select outside it.
 
+The header also shows a connection badge and, except on narrow screens, where you are.
+On the page of one job, node, session or task, the list's name there is a link. It opens the list without your search, filters or page.
+The footer shows the server's address, the transport and a version. For the **Connection** screen, see [desktop GUI](../desktop-gui/user.md).
+
+Two notices can appear above every screen:
+
+- An alert that needs attention, with **View**; see [factory-jobs](../factory-jobs/user.md).
+- "Set up your provider accounts", with **Set up accounts**; see [accounts-costs](../accounts-costs/user.md).
+
 ## Use addresses
 
 Every screen has its own address after the `#`, so you can reload it, bookmark it or send it to someone who may see it.
 Someone who is not signed in arrives at Overview after signing in, and has to open the address again.
 
-After you have opened a job, **Jobs** in the sidebar and the browser's Back button still show that job.
-Use the back control on the job's page, or reload `#/jobs`, to see the list.
+After you have opened a job, **Jobs** in the sidebar or the header and the browser's Back button still show that job.
+Use the back control on the job's page, or reload `#/jobs`, to see the list. Switching tenant also returns `#/jobs` to the list.
 
 | Screen | Address |
 |---|---|
@@ -74,8 +83,11 @@ It always offers your session's own tenant, and the others when your account may
 If the listing is refused, only your own tenant is offered and no error is shown.
 
 Selecting a tenant reloads the jobs, tasks, sessions, fleet and inbox for it.
+Workflows, Projects, Accounts, Cost Tracking and SSH Keys use it too.
 The screens under Data, AI/ML and Async do not follow the selection, and neither do Secrets, Dynamic Secrets, KMS, Crypto Console, Certificates and Trust.
+On Inference only the list of fleet nodes follows it; the backends, the models and the requests you send do not.
 They do not say so: before you change something there, do not rely on the tenant named in the header.
+IAM and Tenant Barrier have a tenant selector of their own, which the header does not change.
 The selection lasts for this session in this tab; a reload returns to your own tenant.
 
 ## Change theme
@@ -105,8 +117,12 @@ A field that names another object, such as a secret or a KMS key, opens a list a
 1. Type part of the name.
 2. Move with the arrow keys, Home and End, and choose with Enter, or select a row.
 
-A coloured dot shows the state: Exists, Missing, Expired, Disabled or Unknown.
-For a secret, type a path that is not in the list: **Create secret** then stores a new one without leaving the form.
+Enter takes the highlighted row, which is the first match until you move. Press Tab to keep the text you typed.
+Escape closes the list, and the cross empties the field.
+
+A colored dot shows the state: Exists, Missing, Expired, Disabled or Unknown.
+For a secret, type a path that is not in the list: **Create secret** then asks for its value and stores it without leaving the form.
+The list holds only the first 100 secrets, so **Create secret** can also appear for one that exists. Check on [Secrets](../secrets/user.md) first.
 
 The list only suggests: a name or identifier that you type is kept even when nothing matches.
 
@@ -118,13 +134,13 @@ The list only suggests: a name or identifier that you type is kept even when not
 
 | What you see | What it means |
 |---|---|
-| "This feature is under development" | The address matches no screen. Pick an entry in the sidebar. |
+| "This feature is under development" under the title Overview | The address matches no screen. Pick an entry in the sidebar. |
 | **Jobs** shows one job instead of the list | That job was opened before. Use the back control on its page, or reload `#/jobs`. |
 | Overview is highlighted while a job is open | The sidebar has no highlight for a job's own page. The page is the right one. |
 | "Connected" although the server does not answer | The badge is set when the page loads and does not follow the server afterwards. Use the Service Health panel on [Overview](../system-overview/user.md). |
 | A version in the footer that differs from the server's | The footer's version is fixed text. Overview shows the server's version. |
 | An error above a table and "Nothing loaded." | The list could not be read. It does not mean the list is empty. |
 | "No rows match the current filter." or similar | Clear the search or the filters. |
-| "Nothing matches" in a picker | No object has that name, or the list could not be read: a picker does not tell the two apart. Secrets and KMS keys are searched only among the first 100 listed; type the full name of any other. |
-| A coloured message at the lower right | The result of an action. It disappears after a few seconds, and at most three are shown. |
+| "Nothing matches" or "No secret yet." in a picker | No object has that name, none exists, or the list could not be read: a picker does not tell these apart. Secrets and KMS keys are searched only among the first 100 listed; type the full name of any other. |
+| A colored message at the lower right | The result of an action. It disappears after a few seconds or when you select its cross, and at most three are shown. |
 | "Connection Error" with **Retry** | The page could not start. Select **Retry**. |
