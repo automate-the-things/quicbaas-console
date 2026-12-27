@@ -1,6 +1,6 @@
 # Inference: user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 **Inference**, at `#/inference`, sends one prompt to one model and shows the answer.
@@ -26,7 +26,8 @@ Type a prompt and select **Send**.
 3. **Model**: pick from the list, or type a name under **Override (optional)**. The override wins.
 
 Changing the backend or the node reloads the models. Wait for the list and check **Model** before you send.
-A picked node stays picked when you change the backend, so check **Host affinity** afterwards.
+A picked node stays picked when you change the backend, even if the new backend has no node and the list of nodes
+is gone. Set **Host affinity** to **Any** before you change the backend.
 
 ## Send a prompt
 
@@ -51,7 +52,9 @@ Select one to see its prompt and answer.
 Cancelled and failed calls are not listed, with one exception: a call that failed with **Stream** on appears with an
 empty answer.
 
-The list is kept only in the open page: reloading removes it, and so does **Clear all**.
+The list stays when you open another screen and come back. Reloading the page removes it, and so does **Clear all**.
+The prompt, the settings and the answer panel do not stay when you open another screen. A call that is still
+running then goes on, and is listed when it completes.
 
 ## Troubleshooting
 
