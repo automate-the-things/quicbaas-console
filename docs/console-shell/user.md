@@ -145,5 +145,5 @@ The list only suggests: a name or identifier that you type is kept even when not
 | An error above a table and "Nothing loaded." | The list could not be read. It does not mean the list is empty. |
 | "No rows match the current filter." or similar | Clear the search or the filters. |
 | "Nothing matches" or "No secret yet." in a picker | No object has that name, none exists, or the list could not be read: a picker does not tell these apart. Secrets and KMS keys are searched only among the first 100 listed; type the full name of any other. |
-| A colored message at the lower right | The result of an action. It disappears after a few seconds or when you select its cross, and at most three are shown. |
+| A colored message at the lower right | The result of an action, a failed background refresh, or an error the page did not expect ("Unexpected error" when it has no text). It disappears after a few seconds or when you select its cross, and at most three are shown. |
 | "Connection Error" with **Retry** | The page could not start. Select **Retry**. |
