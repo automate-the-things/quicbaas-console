@@ -1,6 +1,6 @@
 # quicbaas-console documentation
 
-> **Status: REFERENCE** · Last verified: 2026-12-23
+> **Status: REFERENCE** · Last verified: 2026-12-27
 > Index of the documents in this folder. It describes this repository's own documents.
 
 - [SPEC.md](SPEC.md): the requirements contract, with the status of each feature it lists.
