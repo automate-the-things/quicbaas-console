@@ -1,6 +1,6 @@
 # Web UI end-to-end tests
 
-> **Status: REFERENCE** · Last verified: 2026-12-23
+> **Status: REFERENCE** · Last verified: 2026-12-27
 
 These Playwright specs drive the web UI against a real `quicbaasd`. `playwright.config.ts` defines two projects: `chromium-no-backend` runs every spec except `session_lifecycle.spec.ts`, and `chromium-acp` runs `session_lifecycle.spec.ts` only, because it needs an ACP backend.
 

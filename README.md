@@ -1,6 +1,6 @@
 # quicbaas-console
 
-> **Status: REFERENCE** · Last verified: 2026-12-23
+> **Status: REFERENCE** · Last verified: 2026-12-27
 > The web UI and desktop GUI front end of [go-quicbaas](https://github.com/automate-the-things/go-quicbaas), whose sources live here.
 
 [![AGPL-3.0 License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
@@ -67,7 +67,7 @@ Build and toolchain:
 | `VERSION` | Version in the release asset names, the tag without its `v` | none, `make dist` fails | for `make dist` | the release tag |
 | `APT_PROXY` | apt proxy for `make docker-build-toolchain` | none | no | caller |
 | `NPM_REGISTRY` | npm registry for `make docker-build-toolchain` | none | no | caller |
-| `IN_IMAGE_NETWORK` | Network of a toolchain container: `none` or `bridge` | `none` | `bridge` for `make deps` | caller |
+| `IN_IMAGE_NETWORK` | Network of a toolchain container: `none` or `bridge` | `none` | `bridge` for `make deps`, `make lock` and `make e2e` | caller |
 | `IN_IMAGE_UID` | Non-root uid the command runs as | `10001` | no | caller |
 | `IN_IMAGE_CPUS`, `IN_IMAGE_MEMORY` | CPU and memory limits of the container | the caller's cgroup limits, else all CPUs and `8g` | no | caller |
 | `IN_IMAGE_SCRATCH` | Scratch path in the container | `/var/tmp` | no | caller |
@@ -75,6 +75,8 @@ Build and toolchain:
 | `CI_CACHE`, `CI_CACHE_CLASS` | Cache volumes `on` or `off`, and their class: `pr`, `mq` or `main` | `on`, `pr` | no | caller |
 | `CI_GO_CACHE_DIR` | Absolute host directory used in place of the cache volumes | none | no | caller |
 | `DEVCACHE_GOPROXY`, `TRIVY_DB_REPOSITORY`, `TRIVY_JAVA_DB_REPOSITORY`, `TRIVY_INSECURE` | Download mirrors passed to a `bridge` container | none | no | runner environment |
+| `GOPRIVATE`, `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0`, `GIT_CONFIG_VALUE_0` | Go module and git settings passed to a `bridge` container | none | no | runner environment |
+| `CI` | Passed to every toolchain container | none | no | runner environment |
 
 CI image cache ([scripts/ci-image-cache.sh](scripts/ci-image-cache.sh)):
 
@@ -91,10 +93,12 @@ Playwright suites ([coverage matrix](cmd/quicbaas/frontend/test/e2e/README.md)):
 | Variable | Purpose | Default | Required | Internal source |
 |---|---|---|---|---|
 | `QUICBAAS_UI_URL` | Address of the running server's console | `localhost:18080/ui/`, over `http` in `playwright.config.ts` and `https` in the fixtures | set it, so both agree | caller |
-| `CORE_SERVER_DIR` | Directory of the pinned core server; no test reads it yet | set by `make e2e` | no | `make e2e` |
+| `CORE_SERVER_DIR` | Directory of the pinned core server, read by `scripts/core-server.mjs`; no Playwright config starts the server yet | set by `make e2e` | no | `make e2e` |
+| `CORE_SERVER_VERSION`, `CORE_SERVER_ASSET` | Version and asset name of the pinned core server, read by `scripts/core-server.mjs` | the values in `scripts/core-pins.sh` | no | `make e2e` |
+| `CI` | Any value forbids `test.only`, retries a failed test twice and adds the GitHub reporter | none | no | caller |
 | `QUICBAAS_ADMIN_INVITE_TOKEN` | First-boot admin invite, 64 hex digits | read from the daemon log | no | caller |
 | `QUICBAAS_DAEMON_LOG` | Daemon log that holds the invite | `/tmp/quicbaasd-e2e.log` | no | caller |
-| `QUICBAAS_E2E_BACKEND` | Set to `acp` for the session lifecycle suite | none, that suite fails | for that suite | caller |
+| `QUICBAAS_E2E_BACKEND` | Set to `acp` for the session lifecycle suite; the suite fails when it is empty | none, that suite fails | for that suite | caller |
 | `QUICBAAS_E2E_ACP_BACKEND` | Agent backend that test sessions start on | `opencode` | no | caller |
 | `QUICBAAS_E2E_ACP_MODEL` | Model of test sessions | the backend's default | no | caller |
 | `QUICBAAS_E2E_SANDBOX` | `1` requires sandboxed sessions | off | no | caller |
@@ -125,7 +129,7 @@ Code review workflows ([code-review.yml](.github/workflows/code-review.yml), [co
 | `cmd/quicbaas/frontend/src/` | the application: `views/`, `components/`, `stores/`, `lib/` |
 | `cmd/quicbaas/frontend/test/` | vitest unit tests, and the Playwright specs in `e2e/` |
 | `test/e2e/` | container harness for the Playwright specs; it needs a go-quicbaas source tree and does not build here |
-| `scripts/` | repository checks with their tests, tool and server version pins, CI helpers |
+| `scripts/` | repository checks with their tests, tool and server version pins, the core server starter, the toolchain container runner, CI helpers |
 | `build/web.mk` | the make targets, included by `Makefile` |
 | `docs/` | the specification, and one folder per feature |
 
