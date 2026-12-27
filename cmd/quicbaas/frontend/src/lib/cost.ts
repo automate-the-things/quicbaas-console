@@ -406,17 +406,17 @@ export function policyLabel(account: Pick<SpendAccount, 'policy_status'>): strin
   }
 }
 
-/**
- * policyVariant maps a policy status onto a badge variant. Map dispatch, so a
- * status this file does not know about renders neutrally rather than as the
- * reassuring one.
- */
 const POLICY_VARIANTS: Record<string, 'success' | 'info' | 'warning'> = {
   metered: 'success',
   none: 'info',
   unknown: 'warning',
 };
 
+/**
+ * policyVariant maps a policy status onto a badge variant. Map dispatch, so a
+ * status this file does not know about renders as a warning rather than as
+ * the reassuring one.
+ */
 export function policyVariant(account: Pick<SpendAccount, 'policy_status'>): 'success' | 'info' | 'warning' {
   return POLICY_VARIANTS[account.policy_status] ?? 'warning';
 }

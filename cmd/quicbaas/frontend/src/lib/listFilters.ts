@@ -57,7 +57,7 @@ export const TASK_STATUSES: readonly string[] = [
  * It is SPELLED OUT rather than composed from the store's ACTIVE_JOB_STATES,
  * so this module stays free of the orchestrator store: every view test that
  * mocks that store would otherwise have to re-export a constant it has no
- * opinion about. `filters.test.ts` asserts the two agree, which is the check
+ * opinion about. `filtersLib.test.ts` asserts the two agree, which is the check
  * the import was standing in for.
  */
 export const JOB_STATES: readonly string[] = [

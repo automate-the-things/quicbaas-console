@@ -67,7 +67,7 @@ export function toMillis(ts: number | string | null | undefined): number | null 
  * Go's zero `time.Time` reaches the browser as a date, not as an absent field:
  * `encoding/json`'s `omitempty` does not apply to structs, so a `time.Time`
  * that was never set is written verbatim as "0001-01-01T00:00:00Z", and the
- * formatters above render it, faithfully, as "12/31/1". Measured on the
+ * formatters below render it, faithfully, as "12/31/1". Measured on the
  * burn-in node: a task with no deferral showed "Retry not before 12/31/1",
  * which reads as a fact about the task and is not one.
  *

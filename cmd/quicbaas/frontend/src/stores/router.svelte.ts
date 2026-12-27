@@ -17,43 +17,7 @@
  * Parses window.location.hash and exposes a reactive route object. No
  * external dependency — keeps the bundle lean.
  *
- * Supported routes:
- *   #/               → system dashboard (OVERVIEW)
- *   #/login          → login view
- *   #/dashboard      → system dashboard (OVERVIEW)
- *   #/attention      → the attention inbox — everything only an operator can clear
- *   #/orchestration  → orchestration dashboard (ORCHESTRATION)
- *   #/jobs           → jobs list
- *   #/jobs/:id       → job detail
- *   #/fleet          → the fleet of nodes that host agent sessions
- *   #/fleet/:id      → fleet node detail
- *   #/sessions       → session list
- *   #/sessions/:id   → session detail
- *   #/tasks          → tasks view
- *   #/tasks?tasks_project=:id → tasks view narrowed to one project
- *   #/tasks/:id      → task detail
- *   #/events         → live event stream
- *   #/live-events    → bookmark-friendly alias for /events
- *   #/cost           → cost tracking
- *   #/cost-tracking  → bookmark-friendly alias for /cost
- *   #/kv             → KV Store
- *   #/vectors        → Vector collections
- *   #/timeseries     → Time-Series
- *   #/objects        → Object storage
- *   #/iam            → IAM
- *   #/kms            → KMS
- *   #/secrets        → Secrets
- *   #/certificates   → Certificates / Certificate Authority
- *   #/trust          → Trust composition (cross-sign / AIA / DANE)
- *   #/crypto         → Crypto console (encrypt/decrypt/sign/verify/hash/random/datakey)
- *   #/dynamic-secrets → Dynamic Secrets (roles, credential leases)
- *   #/barrier        → Barrier (encryption barrier; replaces #/seal)
- *   #/ceremony       → Multi-officer key ceremony
- *   #/bootstrap      → First-contact trust bootstrap wizard
- *   #/ssh-keys       → SSH Keys
- *   #/sshkeys        → bookmark-friendly alias for /ssh-keys
- *   #/accounts       → Pooled provider accounts
- *   #/invite/:token → Invite activation (passwordless)
+ * matchPath below is the list of supported routes and their aliases.
  */
 
 // ---------------------------------------------------------------------------
@@ -138,9 +102,10 @@ function parseQuery(query: string): Record<string, string> {
 }
 
 /**
- * parseHash resolves a hash to a route. Query parameters (`#/tasks?project=p1`)
- * are merged into `params` for every route; a path parameter of the same name
- * wins, so `/tasks/:id?id=other` still names the task in the path.
+ * parseHash resolves a hash to a route. Query parameters (such as
+ * `#/tasks?tasks_project=p1`) are merged into `params` for every route; a path
+ * parameter of the same name wins, so `/tasks/:id?id=other` still names the
+ * task in the path.
  */
 function parseHash(hash: string): Route {
   const full = hash.replace(/^#/, '') || '/';

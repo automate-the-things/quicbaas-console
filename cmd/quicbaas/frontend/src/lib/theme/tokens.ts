@@ -14,7 +14,7 @@
 /**
  * The design system's colour tokens, as plain hex — the one place every
  * foreground/background pairing this app renders is declared, and the one
- * place `contrast.test.ts` reads to prove every pairing clears WCAG AA.
+ * place `themeContrast.test.ts` reads to prove every pairing clears WCAG AA.
  *
  * TWO FILES, ONE PALETTE. `src/app.css` carries the SAME values for the
  * tokens daisyUI/Tailwind consume at render time (`--color-primary`, and
@@ -27,9 +27,11 @@
  * browser: hex is exact and the WCAG formula is defined in sRGB. The two
  * are kept in step by hand; a mismatch is a defect in app.css, not here.
  *
- * The STATUS TONES (the soft pill StatusBadge renders) exist ONLY here —
- * they are not daisyUI tokens, never round-trip through app.css, and are
- * applied via inline style from `statusToVariant`'s theme-aware lookup.
+ * The STATUS TONES (the soft pill StatusBadge renders) are not daisyUI
+ * tokens. This file is their table of record: app.css restates them as
+ * `--tone-*` for plain daisyUI badges and alerts, and `appcss.test.ts` pins
+ * the two together. StatusBadge looks its pair up here by theme and applies
+ * it as an inline style.
  */
 
 export type ThemeName = 'light' | 'dark';
@@ -66,7 +68,7 @@ export interface Palette {
  * PALETTES mirrors the `oklch()` values in `src/app.css`'s two theme blocks.
  * Every base/content pair below was chosen by sweeping OKLCH lightness
  * against the paired surface until the WCAG ratio cleared 4.5:1 — see
- * `contrast.test.ts`, which asserts it stayed that way.
+ * `themeContrast.test.ts`, which asserts it stayed that way.
  */
 export const PALETTES: Readonly<Record<ThemeName, Palette>> = {
   light: {
@@ -132,7 +134,8 @@ export interface StatusTone {
  * STATUS_TONES is what StatusBadge renders: a pale (light theme) or deep
  * (dark theme) tint of the semantic hue behind the text, and the same
  * hue's deep/vivid tone AS the text — never a solid saturated fill with
- * white text stamped over it. Every pair here clears 4.5:1 (contrast.test.ts).
+ * white text stamped over it. Every pair here clears 4.5:1
+ * (themeContrast.test.ts).
  */
 export const STATUS_TONES: Readonly<Record<ThemeName, Record<Tone, StatusTone>>> = {
   light: {
@@ -166,8 +169,8 @@ const AA_BODY = 4.5;
 /**
  * contrastPairs enumerates every fg/bg pairing the design system commits
  * to — the base surfaces, the semantic solid fills (buttons, alerts), and
- * every status pill — for both themes. `contrast.test.ts` is a thin loop
- * over this list; add a token here and it is graded for free.
+ * every status pill — for both themes. `themeContrast.test.ts` is a thin
+ * loop over this list; add a token here and it is graded for free.
  */
 export function contrastPairs(): ContrastPair[] {
   const pairs: ContrastPair[] = [];

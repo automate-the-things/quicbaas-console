@@ -186,8 +186,8 @@ export interface ParsedSessionEvent {
 
 // sessions list is kept here for components that need the richer
 // SessionStatusResponse SDK type. The canonical list used for display lives
-// in orchestratorStore.sessions (plain SessionInfo). refreshSessions() keeps
-// both in sync.
+// in orchestratorStore.sessions (plain SessionInfo). The two are
+// refreshed separately: refreshSessions() writes only this one.
 let sessions: SessionStatusResponse[] = $state([]);
 let sessionsLoading = $state(false);
 let activeSession: SessionStatusResponse | null = $state(null);
@@ -328,7 +328,6 @@ export const sessionStore = {
 // Session list management
 // ---------------------------------------------------------------------------
 
-/** Refresh the session list from the server. */
 /**
  * Release everything belonging to a session or tenant no longer in effect.
  *
@@ -362,6 +361,7 @@ onSessionScopeChange(() => {
   if (authStore.status === 'authenticated') void refreshSessions();
 });
 
+/** Refresh the session list from the server. */
 export async function refreshSessions(): Promise<void> {
   releaseDepartedScope();
   // Both pinned before any await, so the request and the decision to keep its
@@ -1010,7 +1010,7 @@ export function removeLocalPrompt(prompt: string): void {
 
 // Server SessionEvent kind constants (the canonical wire vocabulary defined in
 // pkg/orchestration/session_events.go). The store's internal EventKind uses
-// shorter names for the UI switch; serverKindToEventKind bridges the two.
+// shorter names for the UI switch; SERVER_KIND_TO_EVENT_KIND bridges the two.
 const SERVER_KIND_TO_EVENT_KIND: Record<string, EventKind> = {
   prompt_submitted: 'prompt',
   assistant_chunk: 'assistant_chunk',
