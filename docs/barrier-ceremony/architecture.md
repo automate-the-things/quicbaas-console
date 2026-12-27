@@ -54,7 +54,8 @@ barrier, so the software form does not work yet.
 
 The key ceremony creates a Shamir system barrier. Initializing a tenant's Shamir barrier returns only
 counts. In both cases each share is sealed to one officer, who claims it. The console never shows a share:
-after a claim, the Ceremony view reports only that it worked.
+after a claim, the Ceremony view reports only that it worked. The server releases each share of the system
+barrier only once, so a share claimed in this view is lost to the officer.
 
 The Tenant Barrier view does not match this yet. It still expects the shares in the reply and opens
 `ShamirSharesReveal` without any, and it does not reload the status after a Shamir initialization. It has no
