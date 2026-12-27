@@ -26,9 +26,9 @@
     shamir      → Shamir unseal flow with quorum progress (when sealed)
 
   Before initialization the BarrierStrategyPicker lets the admin provision any
-  of the three strategies. A shamir init reveals the minted shares behind a
-  save-acknowledgement gate (ShamirSharesReveal) — the shares are the only copy
-  of the unseal material and are returned exactly once.
+  of the three strategies. A shamir init opens ShamirSharesReveal with the
+  shares in the reply, but the server seals each share to an officer and replies
+  with counts only, so there are none to show.
 
   All barrier traffic flows through the typed @quicbaas/sdk TenantBarrierClient
   (RestTenantBarrierClient under the hood); the view never builds raw URLs.
@@ -157,8 +157,9 @@
   let loading = $state(false);
   let statusError: string | null = $state(null);
 
-  // Init state — the freshly minted shares are held here until the operator
-  // acknowledges saving them via ShamirSharesReveal.
+  // Init state. revealedShares is what the shamir init reply holds as shares
+  // (the server sends none); any value but null opens ShamirSharesReveal, until
+  // the operator dismisses it or picks another tenant.
   let initing = $state(false);
   let revealedShares: string[] | null = $state(null);
   let revealedThreshold = $state(0);
@@ -239,8 +240,8 @@
         encodeInitParams(params),
       );
       if (params.strategy === 'shamir' && resp !== undefined) {
-        // Shamir returns the shares exactly once — reveal them behind the
-        // save-acknowledgement gate before refreshing status.
+        // Leave the status alone until dismissShares: ShamirSharesReveal
+        // renders only while the status still says "not initialized".
         revealedShares = resp.shares;
         revealedThreshold = resp.threshold;
         showToast({
