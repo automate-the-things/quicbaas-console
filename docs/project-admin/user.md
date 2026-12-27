@@ -82,13 +82,15 @@ only when the server runs the SDLC module.
    |---|---|
    | Source Control | `gitea`, `github` or `gitlab`. One the server lists no adapter for cannot be chosen |
    | SDLC Strategy | `github-flow`, `trunk-based` or `gitflow` |
-   | Forge API Root, Owner, Repository | Where the repository is |
+   | Forge API Root | The address of the forge's API with its version, such as `https://git.example.com/api/v1` for Gitea, `https://gitlab.example.com/api/v4` for GitLab or `https://api.github.com` for GitHub. With the address of the website alone the binding is saved, but the server cannot reach the repository |
+   | Owner, Repository | The repository's owner and name |
    | Trigger Label | The label an open issue must carry to be taken, `task:ready` unless you change it. Upper and lower case differ |
    | Token Secret Ref | The name of the secret that holds the forge token |
    | Worker Agent or pool | `agent:<id>` or `pool:<id>`. An ID alone means an agent |
    | Open-PR Cap | The most pull requests that may be open at once, drafts not counted. It starts at 0 and must be at least 1 |
 
-4. Set **SSH Host Key** if the repository is cloned over SSH. The worker refuses an unknown host.
+4. Set **SSH Host Key** if the repository is cloned over SSH. The worker refuses an unknown host. Enter one
+   line as `ssh-keyscan` prints it, without the host name at its start.
 5. Set the merge rules: **Required Approvals** (at least 1), **Refuse a merge until every check on the
    head is green**, and **Refuse approvals from the model family that wrote the code**.
    A new binding starts with one approval and both rules on.
@@ -107,7 +109,14 @@ only when the server runs the SDLC module.
 | Ranking | **Default Priority**, **Dependency Analyzer**, and **Declared Dependents**, a list of project names separated by commas |
 
 The server refuses the binding unless **Sign commits made from this workspace** is on and **Git Repo URL**
-points to the same owner and repository.
+points to the same owner and repository. It also refuses a context repository with an `http://` URL, or with
+an SSH URL on another host than the project's own repository.
+
+Set **Workspace Path** too. The worker's checkout is placed there, and without it the first job is refused.
+Give an absolute directory under a root that the server's configuration allows.
+
+Saving a binding also changes the repository: the server adds its webhook and each display or trigger label
+that is missing. It does not change or remove existing labels.
 
 Saving a binding also turns on **Pull issues and submit pull requests on their own** under **Autonomous
 development**, even if you cleared it, and does so each time you save a bound project. To stop new work,
