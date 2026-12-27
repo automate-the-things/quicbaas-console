@@ -1,6 +1,6 @@
 # Barrier and ceremony: architecture
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 This document covers the console's half. The server's barrier, key derivation and share handling belong
@@ -44,7 +44,8 @@ and the ceremony that gives out the system barrier's shares, without mixing them
 2. The view shows the controls for that strategy and state.
 3. An initialize, unseal or claim goes from the form through the view's client to the SDK and the server.
    Tenant passphrases are encoded as base64 on the way.
-4. After a successful unseal, the view loads the status again.
+4. After each accepted unseal or share, even if the barrier is still sealed, the view loads the status
+   again. The Ceremony view loads the officer list again after a claim or an enrollment.
 
 The Barrier view sends every unseal to the route for Shamir shares. The server refuses that for a software
 barrier, so the software form does not work yet.
@@ -61,12 +62,14 @@ call to claim a tenant's share, because the SDK's tenant barrier client has none
 
 ## Strategies
 
-`classifyStrategy` in each view maps the server's strategy name to one the screen knows.
+`classifyStrategy` in each barrier view maps the server's strategy name to one the screen knows.
 
 - The Barrier screen knows disabled, software, Shamir, TPM 2.0, PKCS#11 and the AWS, GCP, Azure and Vault
   KMS. The hardware and KMS strategies need no operator action, so they have no form. Which ones a server
   supports is decided in go-quicbaas.
 - The console initializes a tenant barrier as none, passphrase or Shamir.
+- A name the screen does not know is shown as Shamir on the Barrier screen and as disabled on the Tenant
+  Barrier screen.
 - The strategy of the system barrier is server configuration. The console shows it and cannot change it.
 
 ## Transport
@@ -75,12 +78,16 @@ call to claim a tenant's share, because the SDK's tenant barrier client has none
   elsewhere ([desktop-gui](../desktop-gui/user.md)). The SDK's desktop client provides neither the
   barrier nor the ceremony family, so those calls fail there with an error.
 - The officer list is always a direct REST request to the window's origin.
+- The views pass no access token to the barrier, ceremony and tenant barrier clients, and the officer list
+  request carries none. If the server answers 401 and the session can be renewed, the wrapper around `fetch` in `cmd/quicbaas/frontend/src/stores/authFetch.ts` renews
+  the session and repeats the request with a new token.
 - Tenant Barrier always uses REST, through `RestTenantBarrierClient`, at the window's origin. Its list of
   tenants comes from the shared SDK client.
 
 ## Service states
 
-A subsystem that is off is a state, not a failure. An inactive ceremony service answers 503; the view
+A subsystem that is off is a state, not a failure. The Barrier view shows an information state for a 500 or
+503 whose message contains "not available". An inactive ceremony service answers 503; the view
 shows how to start it and disables the claim forms. The enroll form stays enabled and reports the
 server's error.
 
