@@ -1,6 +1,6 @@
 # Keys and crypto: user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 These screens manage encryption and signing keys held by the server, run single cryptographic
@@ -12,11 +12,12 @@ operations with them, and manage SSH keys and pinned SSH hosts.
 - Use the console in a browser. The desktop application's client does not provide most of these
   functions, and the calls fail there.
 - Table search and paging are described in [console-shell](../console-shell/user.md).
+- **KMS** and **Crypto Console** do not follow the tenant selected in the header. **SSH Keys** does.
 - SSH keys need XKMS to be configured on the server.
 
 ## Screens
 
-| Menu entry | Route |
+| Entry under **Security** | Route |
 |---|---|
 | KMS | `#/kms` |
 | Crypto Console | `#/crypto` |
@@ -35,6 +36,8 @@ operations with them, and manage SSH keys and pinned SSH hosts.
 
 ## Manage keys
 
+The row actions are icons. Point at one to see its name.
+
 | Row action | Effect |
 |---|---|
 | **Set as default** | Reports success but has no effect with the current server. Name the key in each operation instead |
@@ -43,12 +46,17 @@ operations with them, and manage SSH keys and pinned SSH hosts.
 | **Disable key** / **Enable key** | Stops or resumes use of the key |
 | **Delete key** | Asks **Delete Key?** Data encrypted with the key can no longer be recovered |
 
-The list shows up to 200 keys, does not say when there are more, and leaves out keys that have neither an algorithm nor a creation time.
+The list reads up to 200 keys and does not say when there are more. It leaves out keys that have neither an
+algorithm nor a creation time, but they count toward the 200.
 
 ## Run a cryptographic operation
 
 **Crypto Console** has one card for each operation. Text you enter is read as UTF-8. Results are
-base64, except decrypted text; ciphertext and signatures are entered as base64.
+base64, except decrypted text; ciphertext and signatures are entered as base64. The copy icon beside a
+result copies it. Encrypt, Decrypt and Sign also show the key version used.
+
+A key field suggests keys from the first 100. You can type the full name of any other key; see
+[Choose an object by name](../console-shell/user.md#choose-an-object-by-name).
 
 | Card | Input | Result |
 |---|---|---|
@@ -58,7 +66,7 @@ base64, except decrypted text; ciphertext and signatures are entered as base64.
 | Verify | key name, text, signature, the same hash algorithm | "Signature is valid." or "Signature is NOT valid." |
 | Hash | algorithm, text | digest |
 | Random Bytes | a count from 1 to 1048576, 32 by default | random bytes |
-| Generate Data Key | **KEK name**, size in bits, 256 by default | the plaintext key, shown once, and the wrapped key |
+| Generate Data Key | **KEK name**, size in bits from 8 to 2048, 256 by default | the plaintext key, shown once, and the wrapped key |
 
 For Sign, Verify and Hash, choose SHA256, SHA384 or SHA512. The SHA3 and BLAKE2B choices are refused by the
 current server.
@@ -71,7 +79,9 @@ batch operations are not on this screen.
 The tabs **My Keys**, **Tenant Keys** and **Service Keys** list keys by scope. The server decides which
 keys you may read or change.
 
-**Service Keys** can only list keys today. Generating or importing a key there, and adding or removing a
+After you switch tenant, the **SSH Keys** list does not reload: open another tab and come back.
+
+**Service Keys** lists keys, and its rows have the same actions as the other tabs. Generating or importing a key there, and adding or removing a
 pinned host, is refused, because the console does not send the name of the service. Use another client of the
 server for these.
 
@@ -80,24 +90,26 @@ server for these.
   rsa-2048 or rsa-4096: the server does not accept these names yet. **Scope** and **Owner** are
   read-only and follow the open tab.
 - **Import Key**: enter a **Name**, paste the **Private Key (PEM)** or choose **Upload file**, and add
-  the **Passphrase** if the key has one. A missing name or PEM is reported in the
+  the **Passphrase** if the key has one. Use a passphrase of ASCII characters only: others are not sent
+  correctly. **Scope** and **Owner** are read-only here too. A missing name or PEM is reported in the
   dialog. Once the request is sent, the dialog closes whether the import worked or not; only a success
   shows a toast. Check that the key is in the list.
-- **View** shows the public key, **Copy** copies it.
+- **View** shows the public key, **Copy** copies it. The icon beside a fingerprint copies the full fingerprint.
 - **Delete** asks for confirmation and destroys the private key permanently.
 
 ## Pin SSH hosts
 
 Open the **Known Hosts** panel on the SSH Keys screen. A pin fixes the host key a host must present.
 
-1. Choose **+ Add Pin**. The dialog shows an `ssh-keyscan` command that obtains the key.
+1. Choose **+ Add Pin**. The dialog shows an `ssh-keyscan` command that obtains the host's Ed25519 key.
 2. Compare the key's fingerprint with one the host's operator gave you: the command does not prove who
-   answered.
+   answered. The dialog does not show the fingerprint. Save the key to a file and run
+   `ssh-keygen -lf <file>` to see it.
 3. Enter the **Host** and the **Host key**. The pin belongs to the scope of the open tab,
    which must be **My Keys** or **Tenant Keys**.
 4. Choose **Add Pin**.
 
-**Remove** asks for confirmation.
+The list shows each pin's fingerprint, algorithm, source and date. **Remove** asks for confirmation.
 
 ## Troubleshooting
 
@@ -106,5 +118,7 @@ Open the **Known Hosts** panel on the SSH Keys screen. A pin fixes the host key 
 | "Key list timed out. Retry to reload." | The server did not answer in 10 seconds. Choose **Retry** |
 | A red toast after a key action | The action failed. The toast holds the reason |
 | An error in a Crypto Console card | A field is missing or the server refused the operation |
-| "SSH is not configured for this QuicBaaS instance" | Ask the server's operator to configure XKMS. The Known Hosts panel then looks empty too |
+| "SSH is not configured for this QuicBaaS instance" | Ask the server's operator to configure XKMS. Until then the Known Hosts panel says that there are no pins |
+| Another error above the SSH keys | The list could not be read. Choose **Retry** |
+| **Import** stays on "Importing…" | The passphrase may have a character that the console cannot send. Choose **Cancel**; nothing was imported in that case |
 | "A key with this name already exists in this scope" | Choose another name |
