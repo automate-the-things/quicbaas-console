@@ -16,9 +16,10 @@
 <!--
   InviteActivateView renders the passwordless account activation page.
 
-  The page is publicly accessible (no auth required) at #/invite/{token}.
-  It reads the token from route params, fetches invite metadata, then lets
-  the user activate their account via FIDO2/WebAuthn or a PIV certificate.
+  The page is publicly accessible (no auth required) at
+  #/invite/{tenant}/{token}. Both values arrive as props. It fetches the invite
+  metadata, then lets the user activate their account via FIDO2/WebAuthn or a
+  PIV certificate.
 -->
 <script lang="ts">
   import { getSDKClient } from '../../stores/sdkClient.ts';

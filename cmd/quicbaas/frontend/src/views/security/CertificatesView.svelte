@@ -24,7 +24,7 @@
     - Certificate list with common-name / revoked / expired filters
     - Issue Certificate dialog (mints a new leaf/CA cert + private key)
     - Sign CSR dialog (signs a caller-supplied CSR)
-    - Revoke per row (serial-number confirmation)
+    - Revoke per row (confirm dialog)
     - Verify certificate / check revocation status utilities
     - Download CA bundle / generate + download CRL
 -->
