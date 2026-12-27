@@ -106,6 +106,7 @@ These controls are the same in every table that offers them.
 
 Most main lists keep the page, size, sort, search and filters in the address, so a copied link opens the same narrowed list.
 Changing them does not add entries to the browser's Back history.
+The list reads them from the address only when it opens: if you edit the address or paste a link while the same list is shown, reload the page.
 The back control on the page of a job, a task or a fleet node returns to the list as you left it.
 
 Fleet, Projects and Accounts are not tables but use the same filters.
