@@ -1,6 +1,6 @@
 # Factory workflows: user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 A workflow is a named definition of how agents work together on a job: which agents, how they
@@ -20,8 +20,8 @@ This creates a workflow with one lead agent. [Wizard settings](#wizard-settings)
 1. Choose **New Workflow**.
 2. On **Basics**, enter a **Workflow Name**, for example `my-first-workflow`. Keep the mode **Canned** and
    choose **Continue**.
-3. On **Agents**, choose **Add Lead Agent**. Keep the role `lead`, set the **Backend** and the **Model**, and
-   choose **Continue**.
+3. On **Agents**, choose **Add Lead Agent**. Keep the role `lead` and set the **Backend** and the **Model**.
+   Choosing a backend from the list fills in its default model, if it has one. Choose **Continue**.
 4. On **Topology**, **Limits** and **Advanced**, keep the values and choose **Continue** each time.
 5. On **Review**, check the summary and choose **Create Workflow**.
 
@@ -30,29 +30,34 @@ the error.
 
 ## The list
 
-The table shows name, description, mode, number of agents and maximum iterations. It sorts on name and
+The table shows name, description, mode, number of agent roles and maximum iterations. It sorts on name and
 mode. The search box matches the name. Filter by mode or project.
 
 | Row button | Effect |
 |---|---|
 | Run | Opens **Start Job** with this workflow and the description "Run of `<name>`" filled in |
-| Edit | Opens the wizard with the stored definition |
-| Duplicate | Opens the wizard with a copy named `<name>-copy`, or `<name>-copy-2` and so on if that name is taken |
+| Edit | Opens the wizard, but does not work yet; see [Change a workflow](#change-a-workflow) |
+| Duplicate | Opens the wizard, but does not work yet, like **Edit** |
 | Delete | Asks "Delete workflow?", then deletes. This cannot be undone |
 
-Starting a job is described in [factory-jobs](../factory-jobs/user.md). Leave **Max Iterations** in that dialog
-unchanged, because the server refuses the start after an edit.
+Starting a job is described in [factory-jobs](../factory-jobs/user.md). In that dialog:
+
+- The workflow name cannot be changed.
+- Check **Tenant ID** if you switched tenants while this screen was open. The dialog keeps the earlier tenant.
+- Leave **Max Iterations** unchanged, because the server refuses the start after an edit.
 
 ## Wizard settings
 
-The wizard has six steps. **Continue** stays disabled until the step is valid.
+The wizard has six steps. **Continue** stays disabled until the step is valid. To go back, choose **Back** or an
+earlier step at the top. **Cancel** on the first step, the cross, Escape or a click outside closes the wizard and
+discards what you entered.
 
 | Step | What you set |
 |---|---|
 | Basics | **Workflow Name** (required, must differ from the names the wizard has read), description, mode |
 | Agents | One or more agents: role, backend, model, count, capabilities, MCP scopes |
 | Topology | How agents exchange messages, and whether they share a workspace |
-| Limits | Iterations, parallelism, poll interval, timeouts; optional **Cost Controls** |
+| Limits | Iterations (10), parallelism (4), poll interval (`30s`), timeout per item (`5m`), total timeout (`1h`); optional **Cost Controls** |
 | Advanced | Verbosity, context size, peer messaging, file locking, vector DB, recovery |
 | Review | A summary and the **Generated YAML**; **Create Workflow** saves |
 
@@ -61,7 +66,9 @@ The wizard has six steps. **Continue** stays disabled until the step is valid.
 - **Canned**: fixed steps. Needs an agent with the role `lead`.
 - **Constrained**: the lead agent splits the work within the defined roles. Needs an agent with the role
   `lead`.
-- **Autonomous**: the lead agent decides how to split the work and which agents to start.
+- **Autonomous**: the lead agent decides how to split the work and which agents to start. The wizard does not
+  check for a lead here, and **Add Lead Agent** adds an agent with the role `worker`. Change the role to `lead`
+  yourself.
 
 **Topology**
 
@@ -83,6 +90,9 @@ Environment variables are part of the definition, and their values appear in the
 secrets there. `skip_permissions` lets the agent act without permission prompts; combine it with `sandboxed
 (OCI container)`.
 
+On **Review**, do not use **Edit YAML directly in Advanced tab**. It closes the wizard and opens the Advanced dialog
+with YAML, which that dialog cannot save, and with an empty name.
+
 ## Create a workflow from a definition
 
 1. Choose **Advanced**.
@@ -93,23 +103,13 @@ secrets there. `skip_permissions` lets the agent act without permission prompts;
 The definition must be JSON. The file picker also accepts YAML files, but saving YAML fails. This dialog
 always creates a workflow; it does not change an existing one.
 
-## Edit a workflow
+## Change a workflow
 
-Choose **Edit**, go through the steps, and choose **Create Workflow** on the last step. The button has the
-same label when it updates.
+The console cannot change or copy a stored workflow yet. **Edit** and **Duplicate** open the wizard with the name
+filled in, but it stays on **Basics** and nothing can be saved. Close it with the cross. The stored workflow is not
+changed.
 
-Know these limits first:
-
-- The wizard does not load every setting of a stored workflow. Saving from it removes the workflow from its
-  project, empties the review criteria and the vector DB triggers, sets every agent's host back to "any",
-  and drops hooks and the text appended to an agent's prompt. Do not save a workflow from the wizard if it
-  belongs to a project or uses any of these, except hosts: those you can set again before you save.
-  **Duplicate** loses the same settings in the copy.
-- Keep the name. A changed name is refused, or changes another workflow that already has it. To rename, use **Duplicate** with the new name, check the copy, then delete the old
-  workflow.
-- **Edit YAML directly in Advanced tab** closes the wizard and discards what you entered there. It opens the
-  Advanced dialog with YAML, which that dialog cannot save, and with an empty name.
-- Escape or a click outside closes the wizard and discards what you entered.
+To replace a workflow, create a new one under another name, check it, then delete the old one.
 
 ## Troubleshooting
 
@@ -117,7 +117,8 @@ Know these limits first:
 |---|---|
 | "Failed to read the workflow names:" with **Retry** | The wizard cannot warn about a name in use. The table is not affected |
 | `"<name>" is already registered.` | Choose another name. The wizard compares with the first 100 names only |
-| "Canned and constrained modes require exactly one agent with role="lead"." | Add an agent with the role `lead` |
+| "Canned and constrained modes require exactly one agent with role="lead"." | Add an agent with the role `lead`. The wizard accepts more than one |
+| **Continue** does nothing after **Edit** or **Duplicate** | These do not work yet; see [Change a workflow](#change-a-workflow) |
 | Backends are a text field, not a list | The backends or the fleet nodes could not be read, or no backend exists. Type the name |
 | "Definition must be valid JSON. Convert your YAML to JSON first." | Convert the text and save again |
 | "Server error:" in the Advanced dialog, or an error on the Review step | The server refused the definition. Your input is kept |
