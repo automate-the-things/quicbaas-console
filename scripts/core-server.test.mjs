@@ -77,10 +77,7 @@ async function waitFor(what, condition) {
 async function scene(t, mode = '') {
   const root = mkdtempSync(path.join(tmpdir(), 'core-server-'));
   const stateDir = path.join(root, 'state');
-  t.after(() => {
-    for (const { pid } of processesNaming(stateDir)) process.kill(pid, 'SIGKILL');
-    rmSync(root, { recursive: true, force: true, maxRetries: 5 });
-  });
+  t.after(() => removeScene(root, processesNaming(stateDir)));
   const releaseDir = path.join(root, 'server');
   mkdirSync(releaseDir);
   symlinkSync(FAKE_SERVER, path.join(releaseDir, 'quicbaasd'));
@@ -88,6 +85,22 @@ async function scene(t, mode = '') {
     ...process.env, ...pins(), CORE_SERVER_DIR: releaseDir, FAKE_CORE_SERVER_MODE: mode,
   };
   return { env, port: await freePort(), stateDir, releaseDir };
+}
+
+// removeScene kills the processes and removes root, even when a process has
+// already exited.
+function removeScene(root, processes) {
+  try {
+    for (const { pid } of processes) {
+      try {
+        process.kill(pid, 'SIGKILL');
+      } catch (err) {
+        if (err.code !== 'ESRCH') throw err;
+      }
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true, maxRetries: 5 });
+  }
 }
 
 // runCommand starts core-server.mjs as a command, collecting its output.
@@ -119,6 +132,29 @@ test('serverBinary refuses an unset CORE_SERVER_DIR, a .tar.gz asset and a missi
   assert.throws(() => serverBinary(env), new RegExp(`${path.join(releaseDir, 'quicbaasd')} does not exist`));
 });
 
+test('serverBinary refuses an unset CORE_SERVER_VERSION', async (t) => {
+  const { env } = await scene(t);
+  assert.throws(() => serverBinary({ ...env, CORE_SERVER_VERSION: undefined }), (err) => {
+    assert.match(err.message, /CORE_SERVER_VERSION is not set/);
+    assert.doesNotMatch(err.message, /undefined/);
+    return true;
+  });
+});
+
+test('serverBinary refuses an asset that names a binary outside CORE_SERVER_DIR', async (t) => {
+  const { env, releaseDir } = await scene(t);
+  const suffix = `-${env.CORE_SERVER_VERSION}-linux-amd64`;
+  // Each would name an existing file or directory outside the release.
+  symlinkSync(FAKE_SERVER, path.join(releaseDir, '../quicbaasd'));
+  for (const name of ['../quicbaasd', '..', '.', path.join(releaseDir, '../quicbaasd')]) {
+    assert.throws(
+      () => serverBinary({ ...env, CORE_SERVER_ASSET: `${name}${suffix}` }),
+      /CORE_SERVER_ASSET .* names a binary outside CORE_SERVER_DIR/,
+      name,
+    );
+  }
+});
+
 test('serverBinary refuses an asset that is not of the pinned version', async (t) => {
   const { env } = await scene(t);
   for (const asset of [undefined, '', 'quicbaasd-0.0.0-linux-amd64', `-${env.CORE_SERVER_VERSION}-linux-amd64`]) {
@@ -143,8 +179,9 @@ test('serverArgs gives the start arguments, then the extra arguments', () => {
 
 test('startServer starts on an empty data directory and resolves when the server is ready', async (t) => {
   const { env, port, stateDir } = await scene(t);
+  mkdirSync(stateDir);
+  await (await startServer({ env, port, stateDir })).stop();
   const stale = [path.join(stateDir, 'data/stale'), path.join(stateDir, 'server.sock')];
-  mkdirSync(path.join(stateDir, 'data'), { recursive: true });
   for (const file of stale) writeFileSync(file, '');
 
   const server = await startServer({ env, port, stateDir });
@@ -153,6 +190,19 @@ test('startServer starts on an empty data directory and resolves when the server
   assert.equal(server.url, `https://localhost:${port}`);
   assert.equal(server.caFile, path.join(stateDir, 'data/certs/ca-chain.crt'));
   assert.match(readFileSync(server.caFile, 'utf8'), /BEGIN CERTIFICATE/);
+});
+
+test('startServer refuses a non-empty state directory it did not create', async (t) => {
+  const { env, port, stateDir } = await scene(t);
+  const kept = path.join(stateDir, 'data/kept');
+  mkdirSync(path.dirname(kept), { recursive: true });
+  writeFileSync(kept, '');
+
+  await assert.rejects(startServer({ env, port, stateDir }), /state directory .* is not empty/);
+
+  assert.equal(existsSync(kept), true);
+  assert.deepEqual(readdirSync(stateDir), ['data']);
+  assert.deepEqual(processesNaming(stateDir), []);
 });
 
 test('startServer does not trust a server whose certificate its CA file did not sign', async (t) => {
@@ -191,6 +241,14 @@ test('startServer fails when the server is not ready by the deadline', async (t)
     return true;
   });
   assert.deepEqual(processesNaming(stateDir), []);
+});
+
+test('startServer reports the last problem, not the aborted request, at the deadline', async (t) => {
+  const { env, port, stateDir } = await scene(t, 'stall');
+  await assert.rejects(
+    startServer({ env, port, stateDir, deadlineMs: 1000 }),
+    /was not ready after 1000 ms \(\/api\/v1\/health\/ready answered 503\)/,
+  );
 });
 
 test('startServer fails when the binary cannot be run', async (t) => {
@@ -265,6 +323,16 @@ test('the command exits non-zero when the server does not start', async (t) => {
   const command = runCommand(await scene(t, 'exit'));
   assert.deepEqual(await command.closed, [1, null]);
   assert.match(command.stderr, /exited with code 3 before it was ready[^]*line 50 of 50/);
+});
+
+test('removeScene removes the files when a process has already exited', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'core-server-'));
+  const gone = spawn(process.execPath, ['-e', '']);
+  await once(gone, 'close');
+
+  removeScene(root, [{ pid: gone.pid }]);
+
+  assert.equal(existsSync(root), false);
 });
 
 test('the command refuses a missing or malformed option', async (t) => {
