@@ -15,10 +15,10 @@
 
 <!--
   DynamicSecretsView renders an operator console for Dynamic Secrets:
-  credential-generation role CRUD, on-demand credential generation, and
-  lease renewal/revocation. Equivalent to the SDK's dynamicSecrets client
-  verb surface: create-role, get-role, list-roles, delete-role, generate,
-  list-leases, renew-lease, revoke-lease.
+  listing, creating and deleting roles, on-demand credential generation, and
+  lease renewal/revocation. It uses these verbs of the SDK's dynamicSecrets
+  client: create-role, list-roles, delete-role, generate, list-leases,
+  renew-lease, revoke-lease.
 
   SECURITY: generateCredential's response is a mint-once secret. The result
   is rendered exactly once in a dismissible dialog and is discarded (set to

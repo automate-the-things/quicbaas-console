@@ -15,8 +15,9 @@
 
 <!--
   CryptoView is an operator "crypto console" for the low-level primitives
-  exposed by Security().Crypto() — encrypt, decrypt, rewrap, sign, verify,
-  hash, random, and data-key generation, all backed by KMS-held keys. Maps
+  exposed by Security().Crypto() — encrypt, decrypt, sign, verify,
+  hash, random, and data-key generation. All but hash and random use a
+  KMS-held key. Maps
   to /api/v1/crypto/* (see handlers_crypto.go). HMAC and batch operations
   exist on the MCP transport but have no REST route, so they are not
   exposed here (the browser only ever talks REST).

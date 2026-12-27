@@ -2,7 +2,7 @@
   LoginView renders the hardware-only authentication chooser.
 
   Two methods are offered:
-    1. Passkey (FIDO2 / WebAuthn) — tenant-select then email-then-assertion flow.
+    1. Passkey (FIDO2 / WebAuthn) — organization and email, then assertion.
     2. Smartcard (PIV) — TLS client-cert POST to /api/v1/iam/login/piv.
 
   Organization (tenant) entry:
@@ -320,8 +320,8 @@
 
   // ---------------------------------------------------------------------------
   // PIV smartcard flow — POST to TLS client-cert endpoint via SDK.
-  // The tenant selector is hidden on the PIV path; the server resolves the
-  // tenant from the cert thumbprint via the user record.
+  // The organization field on the same screen is ignored on the PIV path; the
+  // server resolves the tenant from the cert thumbprint via the user record.
   // ---------------------------------------------------------------------------
 
   async function startPIVFlow(): Promise<void> {
@@ -426,7 +426,7 @@
 
       {#if mode === 'chooser'}
         <!-- ----------------------------------------------------------------
-             Chooser: tenant selector + two hardware login options
+             Chooser: organization field + two hardware login options
              ---------------------------------------------------------------- -->
 
         {@render organizationField()}

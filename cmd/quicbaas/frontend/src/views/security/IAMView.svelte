@@ -501,8 +501,8 @@
     userForRole = user;
     assignRoleID = '';
     assignRoleError = null;
-    // Populate the roles dropdown if it hasn't been loaded yet (the roles
-    // data is normally fetched only when the Roles tab is active).
+    // The Users tab already loads the roles; load them again when that load
+    // failed, has not finished or found none, so the dropdown can fill.
     if (roles.length === 0) {
       void loadRoles();
     }
