@@ -113,7 +113,7 @@ test('serverBinary refuses an unset CORE_SERVER_DIR, a .tar.gz asset and a missi
   assert.throws(() => serverBinary({ ...env, CORE_SERVER_DIR: undefined }), /CORE_SERVER_DIR is not set/);
 
   const archive = `${env.CORE_SERVER_ASSET}.tar.gz`;
-  assert.throws(() => serverBinary({ ...env, CORE_SERVER_ASSET: archive }), /CORE_SERVER_ASSET .*\.tar\.gz/);
+  assert.throws(() => serverBinary({ ...env, CORE_SERVER_ASSET: archive }), /CORE_SERVER_ASSET .* is a \.tar\.gz/);
 
   rmSync(path.join(releaseDir, 'quicbaasd'));
   assert.throws(() => serverBinary(env), new RegExp(`${path.join(releaseDir, 'quicbaasd')} does not exist`));
