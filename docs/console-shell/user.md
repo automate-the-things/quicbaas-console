@@ -122,7 +122,9 @@ Escape closes the list, and the cross empties the field.
 
 A colored dot shows the state: Exists, Missing, Expired, Disabled or Unknown.
 For a secret, type a path that is not in the list: **Create secret** then asks for its value and stores it without leaving the form.
+**Create secret** is the last row. Reach it with End or the arrow keys, or select it: Enter alone takes the first match, and does nothing when nothing matches.
 The list holds only the first 100 secrets, so **Create secret** can also appear for one that exists. Check on [Secrets](../secrets/user.md) first.
+On a path that exists, **Create secret** does not fail: it stores a new version with only the field `value`, and that version becomes the current one.
 
 The list only suggests: a name or identifier that you type is kept even when nothing matches.
 
