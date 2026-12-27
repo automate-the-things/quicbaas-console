@@ -1,6 +1,6 @@
 # IAM: user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 The IAM screens manage who may use the server and what they may do: users, tenants, roles and
@@ -25,8 +25,8 @@ Open **IAM** in the Security section of the menu.
 | Policies | `#/iam/policies` |
 
 Users, Roles and Policies belong to one tenant. The **Tenant** select chooses it and starts on the
-tenant of your session. Other tenants are listed only if you may list tenants; if you may not, the
-select holds your own tenant and no error appears.
+tenant of your session. The tenant selector in the header does not change it. Other tenants are listed
+only if you may list tenants; if you may not, the select holds your own tenant and no error appears.
 
 Users, roles and tenants are listed only up to the first 100, also in the selects. The screen does not
 say when there are more.
@@ -53,8 +53,12 @@ appears in the list. The person opens the link as described in [sign-in](../sign
 | Give a role | **Assign role**, choose a **Role**, **Assign** |
 | Delete | **Delete user**, then confirm **Delete User?** It cannot be undone |
 
-**Save** always sends the email too, so disabling or enabling another user also needs the permission to
-change emails, `tenants:create`.
+**Save** sends the email too, unless the field is empty, so disabling or enabling another user also needs
+the permission to change emails, `tenants:create`.
+
+**Account active** is selected only for a user whose status is `active`. For any other status, such as
+`pending`, the box is clear: selecting it makes the user active, and the screen cannot disable the user
+until then.
 
 The screen has no control to take a role away from a user. Use another client of the server for that.
 
@@ -87,8 +91,9 @@ The screen has no control to take a role away from a user. Use another client of
 
 | What you see | What to do |
 |---|---|
-| A red alert with **Retry** | The list could not be loaded; on Users, it can also be the roles, which load with it. The alert holds the reason |
-| A message inside a dialog | The server refused the change. Correct it and submit again |
-| A red toast after a delete or **Reconcile Roles** | The action failed. The toast holds the reason. Reload the list and try again |
+| A red alert with **Retry** | The list could not be loaded; on Users, it can also be the roles, which load with it. The alert holds the reason. The table can still show the rows of the last list that loaded, even those of another tenant: do not change them until the list loads |
+| A message inside a dialog | A required field is empty, or the server refused the change. Correct it and submit again |
+| A red toast after a delete or **Reconcile Roles** | The action failed. The toast holds the reason. A delete dialog stays open: choose **Delete** again, or **Cancel** |
 | "Loading roles…" that does not end | The tenant has no roles, or the list is still loading. If it stays, open **Roles** and choose **+ Create Role** |
+| "No roles found in tenant …" in the **Assign role** dialog | The roles could not be loaded; the tenant can still have some. Choose **Cancel** and read the red alert on the page |
 | A field you emptied keeps its old value | An emptied field is not sent on edit. Enter a new value instead. A role's **Permissions** are the exception: emptying them removes every permission from the role |
