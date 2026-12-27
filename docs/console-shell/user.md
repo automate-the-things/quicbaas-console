@@ -40,10 +40,10 @@ The header also shows a connection badge and, except on narrow screens, where yo
 On the page of one job, node, session or task, the list's name there is a link. It opens the list without your search, filters or page.
 The footer shows the server's address, the transport and a version. For the **Connection** screen, see [desktop GUI](../desktop-gui/user.md).
 
-Two notices can appear above every screen:
+Two notices can appear above the screen:
 
-- An alert that needs attention, with **View**; see [factory-jobs](../factory-jobs/user.md).
-- "Set up your provider accounts", with **Set up accounts**; see [accounts-costs](../accounts-costs/user.md).
+- An alert that needs attention, with **View** and a cross that hides it; see [factory-jobs](../factory-jobs/user.md). It appears above every screen.
+- "Set up your provider accounts", with **Set up accounts**; see [accounts-costs](../accounts-costs/user.md). It appears above every screen except Accounts.
 
 ## Use addresses
 
@@ -106,6 +106,7 @@ These controls are the same in every table that offers them.
 
 Most main lists keep the page, size, sort, search and filters in the address, so a copied link opens the same narrowed list.
 Changing them does not add entries to the browser's Back history.
+The list reads them from the address only when it opens: if you edit the address or paste a link while the same list is shown, reload the page.
 The back control on the page of a job, a task or a fleet node returns to the list as you left it.
 
 Fleet, Projects and Accounts are not tables but use the same filters.
@@ -121,8 +122,11 @@ Enter takes the highlighted row, which is the first match until you move. Press 
 Escape closes the list, and the cross empties the field.
 
 A colored dot shows the state: Exists, Missing, Expired, Disabled or Unknown.
+Missing means only that the picker did not find it: a secret reads Missing when it cannot be read for any reason, and the other kinds when the object is not in the list the picker reads. For all kinds except SSH keys, tenants, users and roles, that list holds the first 100.
 For a secret, type a path that is not in the list: **Create secret** then asks for its value and stores it without leaving the form.
+**Create secret** is the last row. Reach it with End or the arrow keys, or select it: Enter alone takes the first match, and does nothing when nothing matches.
 The list holds only the first 100 secrets, so **Create secret** can also appear for one that exists. Check on [Secrets](../secrets/user.md) first.
+On a path that exists, **Create secret** does not fail: it stores a new version with only the field `value`, and that version becomes the current one.
 
 The list only suggests: a name or identifier that you type is kept even when nothing matches.
 
@@ -142,5 +146,5 @@ The list only suggests: a name or identifier that you type is kept even when not
 | An error above a table and "Nothing loaded." | The list could not be read. It does not mean the list is empty. |
 | "No rows match the current filter." or similar | Clear the search or the filters. |
 | "Nothing matches" or "No secret yet." in a picker | No object has that name, none exists, or the list could not be read: a picker does not tell these apart. Secrets and KMS keys are searched only among the first 100 listed; type the full name of any other. |
-| A colored message at the lower right | The result of an action. It disappears after a few seconds or when you select its cross, and at most three are shown. |
+| A colored message at the lower right | The result of an action, a failed background refresh, or an error the page did not expect ("Unexpected error" when it has no text). It disappears after a few seconds or when you select its cross, and at most three are shown. |
 | "Connection Error" with **Retry** | The page could not start. Select **Retry**. |
