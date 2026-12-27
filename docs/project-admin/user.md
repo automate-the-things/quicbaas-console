@@ -1,6 +1,6 @@
 # Project administration: user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 A project groups jobs, tasks and sessions around one workspace and one source repository. Its settings
@@ -13,21 +13,23 @@ page shows an error instead of the projects.
 
 - Sign in ([sign-in](../sign-in/user.md)) and select the tenant that owns the project.
 - To bind a project to a repository, store the forge token as a secret first
-  ([secrets](../secrets/user.md)).
+  ([secrets](../secrets/user.md)). You can also create it from a secret box in the binding: type a new
+  name and choose **Create secret**.
 - To sign commits, create the SSH key first ([keys-crypto](../keys-crypto/user.md)).
 
 ## Screen
 
-All of this is on `#/projects`. Menu: **Software factory**, **Projects**. Search by text or filter by
-**Dispatch**. The page loads the first 25 projects and the first 25 fleet nodes, and does not say when there are
-more. Search and filters look only at those. Use another client of the server for the others. Badges on a project mean:
+All of this is on `#/projects`. Menu: **Software factory**, **Projects**. Search by name, ID,
+description or repository URL, or filter by **Dispatch** (`autonomous` or `manual`). The page loads the
+first 25 projects and the first 25 fleet nodes, and does not say when there are more. Search and filters
+look only at those. Use another client of the server for the others. Badges on a project mean:
 
 | Badge | Meaning |
 |---|---|
 | autonomous | Issues are taken and pull requests submitted without a person |
 | parked | No new work starts |
 | unscoped | No fleet node has a role yet, so none can take the project's tasks. The hover text and **Agent Permissions** say that every node has access; that is wrong. See [Give fleet nodes roles](#give-fleet-nodes-roles) |
-| A number | How many fleet nodes have a role |
+| A number | How many fleet nodes have a role, `denied` included |
 
 ## First run: create a project
 
@@ -39,7 +41,7 @@ more. Search and filters look only at those. Use another client of the server fo
 | Section | What it holds |
 |---|---|
 | Top | **Description**, **Workspace Path** (the working directory of its sessions), **Git Repo URL**, **Git Branch** |
-| Git identity & signing | Commit author, the signing key, and the SSH key for an `ssh://` repository |
+| Git identity & signing | Commit author, the signing key, and the SSH key for an `ssh://` repository. With no SSH key, the signing key is used for access too |
 | Autonomous development | Whether issues are taken automatically, **Max Concurrent** jobs, what happens to a session **When a Worker's Account Rotates**, and **Context Repositories** |
 | Advanced | **Default Workflow**, **Host Affinity**, **GPU Minutes** and spend limits |
 
@@ -51,9 +53,8 @@ Some fields are required together:
   and no two repositories may share it.
 - Each spend window needs its own name, a length above zero, and a cap in tokens, dollars or both.
 
-Project spend limits are enforced by the server (checked with 0.16.43-alpha), although the dialog still says
-they are not: a project that has reached a limit gets no new work until the window frees up. Account and
-tenant limits are described in [accounts-costs](../accounts-costs/user.md).
+Project spend limits are enforced by the server, although the dialog still says they are not: a project
+that has reached a limit gets no new work until the window frees up. Account and tenant limits are described in [accounts-costs](../accounts-costs/user.md).
 
 ## Edit a project
 
@@ -64,6 +65,9 @@ here. **Max Concurrent** and **GPU Minutes** accept 0 for no limit. Emptying any
 stored value; to replace it, enter a new one. Setting the signing algorithm or a key's scope back to its
 default entry also keeps the stored value. **When a Worker's Account Rotates** can be set back to its
 default.
+
+The **Issue-driven delivery (SDLC)** section is different: its optional boxes can be emptied, and saving
+removes the stored value.
 
 ## Bind a project to its repository
 
@@ -90,7 +94,17 @@ only when the server runs the SDLC module.
    A new binding starts with one approval and both rules on.
 6. Fill in **Verification Commands** if the worker must run checks in its checkout before its work is
    offered for review.
-7. Choose **Save**.
+7. Set the optional fields you need, listed below.
+8. Choose **Save**.
+
+| Optional field | Value |
+|---|---|
+| Webhook Secret Ref | The name of the secret for the repository's webhooks. Empty means that the repository is only polled |
+| Append to the worker's prompt, Append to triage's prompt | Text added after the role's own instructions, at most 64 KiB each |
+| Checks Settle Window (s) | A time in seconds. 0 means the server's default |
+| Max Review Rounds | Starts at 3. 0 means the default, which is 3 |
+| Display Labels | The repository labels that show where an issue's work stands. None may be the same as the trigger label |
+| Ranking | **Default Priority**, **Dependency Analyzer**, and **Declared Dependents**, a list of project names separated by commas |
 
 The server refuses the binding unless **Sign commits made from this workspace** is on and **Git Repo URL**
 points to the same owner and repository.
@@ -110,14 +124,21 @@ ticking the box, filling in the form and saving could replace an existing one.
 
 **Reviewer profiles** says which agents review the project's pull requests. With none, no agent reviews
 them. Choose **Add profile**, then give each profile an agent, its own forge login and its own token
-secret. Every profile after the first also needs a name. Two profiles cannot share a name, a login or a
-token.
+secret. Every profile after the first also needs a name. A name has at most 64 characters: lowercase
+letters, digits, `.`, `_` and `-`, with a letter or digit first. Two profiles cannot share a name, a login
+or a token.
 
 - The first profile reviews a pull request unless another is chosen for it. **Make default** moves another
   profile to the first place.
 - **Counts toward merge** lets the profile approve or hold back a change. Without it the profile is
   "Advisory": its verdict is posted but does not count. The first profile you add starts as counting, later
   ones as advisory. **Make default** does not change this setting.
+- **Model server** is the address of the local model server, for an `opencode` agent on an `ollama/` model
+  only.
+- **Append to the reviewer's prompt** adds text after the reviewer's own instructions, at most 64 KiB.
+- **Status context** is the name the verdict is published under. Leave it empty for the default. The name in
+  use is shown after "Publishes". While the first profile counts toward merge, later profiles that count
+  use its name, and advisory profiles must use another.
 
 To use another profile for one pull request, choose it on the job's page
 ([factory-jobs](../factory-jobs/user.md)).
