@@ -1,6 +1,6 @@
 # Data browser: user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 Four screens, in the **Data** section of the sidebar, read and change stored data.
@@ -46,21 +46,21 @@ A value must be valid JSON, so plain text needs quotation marks: `"hello"`.
 - **Delete a namespace:** press its bin button, then **Delete** in the "Delete Namespace?" dialog. All its vectors go with it, and this cannot be undone.
 
 The screen has no control to add, view or delete a single vector.
-"No results." under **Similarity Search** does not mean that nothing matches.
+"No results." under **Similarity Search** does not mean that nothing matches. "No namespaces found." below an error or below "Vector database is not enabled on this node." does not mean that there are none.
 
 ## Time-Series
 
 ### Query a metric
 
 1. Pick a name under **Metrics**, or type it in **Metric**.
-2. Set the range with **1h**, **24h** or **7d**, or with **Start (local time)** and **End (local time)**. The range starts as the last hour.
+2. Set the range with **1h**, **24h** or **7d**, or with **Start (local time)** and **End (local time)**. The range starts as the last hour. Its end is the minute at which you opened the screen or pressed a range button, and it does not move: press the button again to include newer points.
 3. Optionally fill in **Tag filter** as `host=web-01,region=eu`, and choose an **Aggregation** and an **Interval**. The aggregation `percentile` adds a **Percentile (0-100)** field, which starts at 95.
 4. Press **Query**.
 
 The chart button beside a metric's name runs the query for that metric with the settings already in the panel.
 
 The answer is a chart with a table of points, a chart alone for grouped results, or a single aggregated number.
-**Download CSV** saves the points in the table; it is not offered for results that are only grouped on the chart.
+**Download CSV** saves every point of the answer, also those that the table's search or paging hides; it is not offered for results that are only grouped on the chart.
 
 ### Write a point
 
@@ -72,7 +72,7 @@ A time you pick there is sent without a time zone, unlike the query range, so th
 ### Set retention
 
 Select a metric from the list, or type the full name of a listed metric in **Metric**. **Retention** then shows its policy, or "No policy set".
-If an error also appears, the policy could not be read: do not save then, or you may replace a policy you cannot see. After saving, wait for the result before you select another metric.
+If an error appears there before you press **Save**, the policy could not be read: do not save then, or you may replace a policy you cannot see. After saving, wait for the result before you select another metric.
 Fill in **Duration** in hours or days, and optionally **Resolution (seconds, optional)** and **Downsample aggregation**, then press **Save**.
 The screen can replace a policy but has no control to remove one.
 
@@ -83,7 +83,7 @@ Press the bin button beside the metric, then **Delete** in the "Delete Series?" 
 ## Objects
 
 - **Find objects:** type the start of a key in **Filter by key prefix (e.g. uploads/)…** and leave the field to ask the server again. **Search objects...** searches only the objects already listed. **Refresh** loads the list again.
-- **Upload:** press **Upload** and choose a **File**. **Object Key** takes the file's name if it is empty. Press **Upload** in the dialog.
+- **Upload:** press **Upload** and choose a **File**. **Object Key** takes the file's name if it is empty. Press **Upload** in the dialog. The screen does not warn you when the key is already in the list.
 - **Download:** press the download button. The file is saved under the last part of its key.
 - **Copy the address:** press the copy button (**Copy URL for** and the key). The address carries no sign-in, so it opens only for a client that the server accepts.
 - **Delete:** press the bin button, then **Delete** in the "Delete Object?" dialog. This cannot be undone.
@@ -97,10 +97,10 @@ Press the bin button beside the metric, then **Delete** in the "Delete Series?" 
 | "Object storage is not enabled on this node." | The server runs without object storage. **Upload** is off. | Set `QUICBAAS_OBJECTSTORAGE_ENABLED=true`, or `object_storage.enabled: true` in the server's configuration. |
 | "Failed to load keys: …", "Failed to load objects: …", or an error in the list of namespaces or metrics | The list could not be read. | Read the reason in the message, then press **Retry**. |
 | "Value must be valid JSON." | The KV value is not JSON. | Correct it; text needs quotation marks. |
-| "Tag filter "…" must be key=value." | A part of the tag filter has no `=`. | Write each tag as `key=value`, separated by commas. |
+| "Tag filter "…" must be key=value." | A part of the tag filter has no `=`, or nothing before it. | Write each tag as `key=value`, separated by commas. |
 | "Tags must be valid JSON object, …" | The tags of a written point are not JSON. | Write them as `{"host":"web-01"}`. This differs from the query's tag filter. |
 | "No data points found for the given criteria." | The query worked and matched nothing. | Widen the range or remove the tag filter. |
 | "Copy failed — check clipboard permissions." | The browser refused access to the clipboard. | Allow it for this site. |
 
-An error in a dialog that creates or changes data stays there and keeps what you typed. An error while deleting, downloading or saving retention appears as a short notification.
-The key, object and metric lists show at most the first 100 entries, with no control to load more and no sign when more exist. For objects, a longer key prefix reaches the others.
+An error in a dialog that creates or changes data stays there and keeps what you typed. An error while deleting or downloading, or from the server while saving retention, appears as a short notification.
+The key, object and metric lists show at most the first 100 entries, with no control to load more and no sign when more exist. For objects, a longer key prefix reaches the others. A metric that is not listed can be queried by typing its name, but not deleted or given a retention policy.
