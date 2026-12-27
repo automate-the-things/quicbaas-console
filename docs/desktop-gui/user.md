@@ -35,16 +35,19 @@ The transport list below it is disabled: it names what exists and cannot be chan
 In a browser it also lists `grpc-web`, `quic` and `mcp`, each marked "(not available in the browser yet)".
 
 To use another server from a browser, open that server's address.
+On the desktop, the console has no screen to connect to a server or to change it.
 
 ## What differs on the desktop
 
 - The Fleet screen shows **Deploy node** only there, but deploying does not work yet; see [agent-fleet](../agent-fleet/user.md).
 - There is no sign-in at start. **Sign out** is still in the header: it opens the sign-in page. To go on without signing in, close the application and start it again.
 - The tenant list in the header offers only `system`.
-- Live events of jobs and sessions do not arrive there. Open the page again to see the current state.
-- These screens show an error there, because the desktop application does not provide their functions: Workflows, Projects, Accounts, KV Store, Vectors, Time-Series, Objects, RAG, Embeddings, Messaging, Scheduler, IAM, KMS, Secrets, Certificates, Trust, Crypto Console, Dynamic Secrets, SSH Keys, Barrier, Ceremony, Cluster, Nodes and Backup. Use a browser for them.
+- Live events of jobs and sessions do not arrive there. An open session loads again every 30 seconds. An open job does not: open its page again to see the current state.
+- These screens show an error there, because the desktop application does not provide their functions: Workflows, Projects, Accounts, KV Store, Vectors, Time-Series, Objects, Embeddings, Messaging, Scheduler, IAM, KMS, Secrets, Certificates, Trust, Dynamic Secrets, SSH Keys, Barrier, Ceremony, Cluster, Nodes and Backup. Use a browser for them.
+- RAG and Crypto Console open there without an error, but each action on them fails. Use a browser for them too.
 - Fleet and Tasks open there, but creating, claiming, completing and decomposing tasks fail, and so
   do registering, removing, disabling and enabling fleet nodes.
+- On Sessions, **Rotate Account** fails there, and the form for a new session lists no projects and no accounts; see [agent-sessions](../agent-sessions/user.md).
 - On Overview, KMS and Scheduler read `down`, so the banner says "Degraded". Workflows shows 0, and the cluster mode and nodes show a dash. This does not mean that the server has a fault.
 - Tenant Barrier lists no tenant there. Bootstrap, and the Daemon check and version on Overview, may be unavailable. Use a browser for them too.
 
