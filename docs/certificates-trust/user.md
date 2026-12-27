@@ -12,6 +12,9 @@ CA bundle.
 - Sign in ([sign-in](../sign-in/user.md)).
 - Use the console in a browser. The desktop application's client does not provide most of these
   functions, and the calls fail there.
+- On **Certificates**, reading the CA information, the list and the bundle needs the permission `certs:read`.
+  Issuing, signing, verifying and revoking need `certs:generate`.
+- The server cannot issue or sign while its barrier is sealed.
 - Table search and paging are described in [console-shell](../console-shell/user.md).
 - DANE publication needs a server with a DANE publisher. The released server has none; only an application
   that embeds the server can supply one.
@@ -60,7 +63,8 @@ form starts with 365 days and server. **Copy** copies the certificate, and **Dow
   or that the check itself failed: read the message.
 - **Check Revocation Status** looks up a serial number. If an error message is shown under the
   answer, the status is unknown: repeat the check.
-- **Revoke** in a row asks **Revoke Certificate?** It cannot be undone.
+- **Revoke** in a row asks **Revoke Certificate?** It cannot be undone. The row then leaves the table, unless
+  **Include revoked** is applied.
 - **CRL** generates the revocation list and downloads `ca.crl.pem`. Generate it again after a
   revocation.
 - **Bundle** downloads `ca-bundle.pem`, the CA certificates clients must trust.
@@ -82,12 +86,16 @@ form starts with 365 days and server. **Copy** copies the certificate, and **Dow
 
    | Method | Required | Optional |
    |---|---|---|
-   | SPKI pin | The SPKI pin | |
-   | DANE | DANE hostname | DNS server |
-   | Noise | Noise static key | Bootstrap address |
+   | SPKI pin | The SPKI pin: the SHA-256 of the server's public key info, in hex | |
+   | DANE | DANE hostname | DNS server, such as `8.8.8.8:53` |
+   | Noise | Noise static key: the server's Curve25519 public key, in hex | Bootstrap address, as `host:port` |
    | Direct | Nothing more: it uses the server's automatic method | |
 
 3. Choose **Bootstrap**. The button is off until the required fields are filled.
+
+Direct sends only the server URL, so there is no pin, key or DANE name to check the server against. Use it only
+where you already trust the connection. If the server behind this console enforces FIPS, Noise needs a P-256
+key, and this screen has no field for one.
 
 The result shows the method, the server URL and, when the browser can compute it, a fingerprint. The
 fingerprint is the SHA-256 of the bundle's PEM text, not of a certificate, so do not compare it with a
@@ -109,4 +117,5 @@ can be rotated or revoked from the Barrier view; that view has no such control.
 | "Paste at least one PEM-encoded certificate." | The text holds no PEM certificate. Paste the whole chain, with its BEGIN and END lines |
 | "Certificate PEM and DNS name are required." | Fill in both fields |
 | A "not configured" error from DANE | The server has no DANE publisher. Trying again does not help |
+| Issuing or signing fails after a server restart | The barrier may be sealed. Check **Barrier** and unseal it |
 | Bootstrap reports an error | Check the URL and the fields of the method, then try again |
