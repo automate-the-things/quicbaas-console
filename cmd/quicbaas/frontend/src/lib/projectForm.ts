@@ -312,8 +312,9 @@ function contextReposEqual(rows: ContextRepoRow[], recorded: ContextRepo[]): boo
  *
  * Update is presence-based: an absent field is "leave it alone". A field the
  * operator EMPTIED is therefore only clearable where the server offers an
- * explicit clear_* flag (description, default_workflow, context_repos); for
- * the rest, emptying a box leaves the stored value in place, which is what
+ * explicit clear_* flag (description, default_workflow, context_repos) or, for
+ * the spend limits, takes an empty list of windows as the clear; for the
+ * rest, emptying a box leaves the stored value in place, which is what
  * the server's own semantics allow and what the dialog's help text says.
  */
 export function updateProjectRequestFrom(
@@ -430,8 +431,9 @@ function setIfChanged(
  * Zero is a real value here: the dialog, the docs and the project record all
  * define a quota of 0 as UNLIMITED. Dropping it as "unset" meant an operator
  * could lift a cap, watch the save succeed, and stay capped. The server takes
- * these three as presence-based pointers for exactly this reason, so sending
- * 0 says "unlimited" and sending nothing says "leave it alone".
+ * `gpu_minutes` and `max_concurrency` as presence-based pointers for exactly
+ * this reason, so sending 0 says "unlimited" and sending nothing says "leave
+ * it alone".
  *
  * A negative value is refused rather than sent: it is not a quota, and the
  * only way to reach one is a spinner the operator dragged below zero.

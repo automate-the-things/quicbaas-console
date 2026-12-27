@@ -112,9 +112,9 @@ export function conformanceSummary(report: ConformanceReport | null): string {
 /**
  * conformanceAvailabilityFor maps a probe failure onto what the dialog does.
  *
- * A node that does not run the module (503) hides the panel; anything else is
- * an error the operator is told about, because a silently missing panel and a
- * silently failing one look identical and only one of them is fine.
+ * A node that does not run the module (501 or 503) hides the panel; anything
+ * else is an error the operator is told about, because a silently missing
+ * panel and a silently failing one look identical and only one of them is fine.
  */
 export function conformanceAvailabilityFor(err: unknown): ConformanceState {
   const status = (err as { status?: number } | null)?.status;

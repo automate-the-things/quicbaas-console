@@ -336,31 +336,6 @@ export function loadErrorMessage(err: unknown, subject: string, permission: stri
 }
 
 // =============================================================================
-// What an empty panel is allowed to say
-// =============================================================================
-//
-// AN EMPTY PANEL IS A CLAIM, AND IT HAS TO BE TRUE. The task page used to
-// render one sentence for every empty Jobs panel — "Dispatch requested; no
-// agent has matched this task yet." — which is a statement about a task that
-// has never dispatched. go-quicbaas#822 measured it on a task that had
-// dispatched three times, run three jobs and ended `failed`: every word of it
-// was false, and an operator reading it would conclude the scheduler had
-// never picked the work up.
-//
-// The facts a reader needs separated are:
-//
-//   - NOTHING HAS RUN. No attempt was ever charged. Nothing to show, and
-//     saying so is honest.
-//   - SOMETHING RAN AND CANNOT BE SHOWN. Attempts were charged but no job
-//     record answered for them. That is a gap in what the page can read, NOT
-//     a statement about the work, and it must never be phrased as one.
-//   - IT IS STILL LOADING. Not yet an answer at all.
-//
-// Same for the pull-request panel: a task that failed before it ever reached
-// publish and a task that finished and published nothing are different
-// outcomes, and "No pull request recorded for this task" flattens them.
-
-// =============================================================================
 // Which job ran the task
 // =============================================================================
 //
@@ -487,6 +462,31 @@ export function taskAgentID(
   }
   return '';
 }
+
+// =============================================================================
+// What an empty panel is allowed to say
+// =============================================================================
+//
+// AN EMPTY PANEL IS A CLAIM, AND IT HAS TO BE TRUE. The task page used to
+// render one sentence for every empty Jobs panel — "Dispatch requested; no
+// agent has matched this task yet." — which is a statement about a task that
+// has never dispatched. go-quicbaas#822 measured it on a task that had
+// dispatched three times, run three jobs and ended `failed`: every word of it
+// was false, and an operator reading it would conclude the scheduler had
+// never picked the work up.
+//
+// The facts a reader needs separated are:
+//
+//   - NOTHING HAS RUN. No attempt was ever charged. Nothing to show, and
+//     saying so is honest.
+//   - SOMETHING RAN AND CANNOT BE SHOWN. Attempts were charged but no job
+//     record answered for them. That is a gap in what the page can read, NOT
+//     a statement about the work, and it must never be phrased as one.
+//   - IT IS STILL LOADING. Not yet an answer at all.
+//
+// Same for the pull-request panel: a task that failed before it ever reached
+// publish and a task that finished and published nothing are different
+// outcomes, and "No pull request recorded for this task" flattens them.
 
 /** The fields the empty-state wording is derived from. */
 export interface TaskDispatchFields extends TaskAttemptFields, TaskJobFields {

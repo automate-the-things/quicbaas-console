@@ -68,8 +68,9 @@ export type FilterValues = Record<string, string[]>;
  *           chip per value would be a thousand chips
  *
  * 'auto' decides by counting: chips while the vocabulary fits, a picker once
- * it does not. Multi-valued fields are always chips, because every filter the
- * API takes a list of is an enumeration.
+ * it does not. A multi-valued field is chips however many values it has,
+ * because every filter the API takes a list of is an enumeration; only an
+ * explicit 'select' overrides that.
  */
 export type FilterControl = 'chips' | 'select' | 'auto';
 
@@ -181,9 +182,10 @@ export function fieldOptions(field: FilterField, facets?: Facets): FacetOption[]
 }
 
 /**
- * usesChips decides how a field is picked. A multi-valued field is always
- * chips; a single-valued one is chips while its vocabulary is small enough to
- * read at a glance, and a picker once it is not.
+ * usesChips decides how a field is picked. An explicit 'chips' or 'select'
+ * wins. Otherwise a multi-valued field is always chips, and a single-valued
+ * one is chips while its vocabulary is small enough to read at a glance, and a
+ * picker once it is not.
  */
 export function usesChips(field: FilterField, optionCount: number): boolean {
   if (field.control === 'chips') return true;
