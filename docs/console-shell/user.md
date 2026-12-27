@@ -40,10 +40,10 @@ The header also shows a connection badge and, except on narrow screens, where yo
 On the page of one job, node, session or task, the list's name there is a link. It opens the list without your search, filters or page.
 The footer shows the server's address, the transport and a version. For the **Connection** screen, see [desktop GUI](../desktop-gui/user.md).
 
-Two notices can appear above every screen:
+Two notices can appear above the screen:
 
-- An alert that needs attention, with **View**; see [factory-jobs](../factory-jobs/user.md).
-- "Set up your provider accounts", with **Set up accounts**; see [accounts-costs](../accounts-costs/user.md).
+- An alert that needs attention, with **View** and a cross that hides it; see [factory-jobs](../factory-jobs/user.md). It appears above every screen.
+- "Set up your provider accounts", with **Set up accounts**; see [accounts-costs](../accounts-costs/user.md). It appears above every screen except Accounts.
 
 ## Use addresses
 
