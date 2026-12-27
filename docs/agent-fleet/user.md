@@ -26,8 +26,9 @@ card to open the node. The list refreshes every 30 seconds while the browser tab
 reads it at once.
 
 In a fleet of more than 25 nodes, the screen shows the 25 registered last, counts only those, and searches only
-those. The other nodes have no page here. List them with `quicbaas fleet list` and remove one with
-`quicbaas fleet remove <node id>`. The command line cannot disable a node; use the server's REST API.
+those. The fleet count on the **Overview** page has the same limit. The other nodes have no page here. List them
+with `quicbaas fleet list` and remove one with `quicbaas fleet remove <node id>`. Name your tenant with `--tenant`;
+without it these commands use the `system` tenant. The command line cannot disable a node; use the server's REST API.
 
 ## First run: register a node
 
@@ -57,9 +58,9 @@ Deploy with `quicbaas fleet deploy` on the server's command line instead.
 The page shows the node's identity, its capabilities and metrics if it reports any, and the sessions and jobs
 that ran on it. **Raw node state (debug)** at the bottom shows the whole record as JSON.
 Selecting a session opens it; selecting a job does nothing.
-Do not sort the sessions by **Status** or **Last Active**: the server refuses it. **Open in Sessions** and
-**Open in Jobs** open the full lists filtered to this node. See
-[agent-sessions](../agent-sessions/user.md) and [factory-jobs](../factory-jobs/user.md).
+Do not sort the sessions by **Status** or **Last Active**: the server refuses it. If you did, an error shows above
+the table; sort by another column to clear it. **Open in Sessions** and **Open in Jobs** open the full lists
+filtered to this node. See [agent-sessions](../agent-sessions/user.md) and [factory-jobs](../factory-jobs/user.md).
 
 ## Disable, enable or remove a node
 
@@ -72,11 +73,12 @@ Do not sort the sessions by **Status** or **Last Active**: the server refuses it
 Each asks for confirmation. On a card, press Space to use **Remove** from the keyboard: Enter opens the node's page
 instead. Disabling is the quick way to cut off a node you no longer trust.
 
-To take a deployed node out for good, run `quicbaas fleet undeploy` instead of **Remove**. An agent that still runs
-sends a heartbeat every 30 seconds, and the server registers the node again when it receives one.
+To take a deployed node out for good, run `quicbaas fleet undeploy` instead of **Remove**, with the same target
+options as the deployment. An agent that still runs sends a heartbeat every 30 seconds, and the server registers the node again when it receives one.
 
 The server refuses to enroll a node while it is disabled, and the node's agent can stop because of that. If a node
-does not return after **Enable**, start its agent with `quicbaas fleet start`.
+does not return after **Enable**, start its agent with
+`quicbaas fleet start` and the same target options.
 
 ## Check the worker image
 
@@ -88,9 +90,9 @@ the last check, its outcome, the latest versions on npm, and each image that pro
 Choose **Check for updates now** to start a check. If an image in use is behind, the server builds and tests a new
 image before any project moves to it. This can take several minutes.
 
-An image is also "Behind" when the server cannot read its versions. If the tenant has nodes on other machines, even
-disabled ones, an update needs an image registry: set `sdlc.worker_image.registry` in the server's configuration.
-Without it the check fails and names those nodes.
+An image is also "Behind" when the server cannot read its versions. If a tenant whose projects need the new image
+has nodes on other machines, even disabled ones, the update needs an image registry: set
+`sdlc.worker_image.registry` in the server's configuration. Without it the check fails and names those nodes.
 
 | Outcome | Meaning |
 |---|---|
@@ -112,7 +114,7 @@ Without it the check fails and names those nodes.
 | "agent certificate issuer is required" in the desktop application | Deploying from the console does not work yet. Use `quicbaas fleet deploy` on the server's command line |
 | "Metrics unavailable — no telemetry reported by this node yet." | The node reports no metrics. It can still work |
 | "The worker image refresh is not running on this node." | The refresh needs the SDLC module and a container engine on the server |
-| "Could not read the worker image status:" | The status request failed. The panel tries again by itself. Reading the status needs `worker_images:read` as an administrator or operator of the system tenant. Until a read succeeds, the label "Not running on this node" beside the title says nothing about the server |
+| "Could not read the worker image status:" | The status request failed. The panel tries again by itself. Reading the status needs `worker_images:read` as an administrator or operator in the system tenant. Until a read succeeds, the label "Not running on this node" beside the title says nothing about the server |
 | "No project binding names a managed worker image." | The last check found no project that uses a worker image the server manages |
 | "A check is already running or queued. Its result will appear here." | Wait for it. The message stays until you start another check or reload the page |
 | "The check is still running on the daemon. Its result will appear here when it finishes." | The check has not finished 30 minutes after you asked for it. Wait for it. The message stays until you start another check or reload the page |
