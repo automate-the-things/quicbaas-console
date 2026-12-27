@@ -4,6 +4,7 @@
 > Conflicts with this document are defects. Fix them here first.
 
 This document covers the frontend's half.
+It describes the console as it is today. The desktop app becomes a program of the `quicbaas` client with a frame of its own, which mounts the released screens and does not load this console's build output; the console then serves a browser only ([SPEC](../SPEC.md), rows `desktop-gui` and `browser-only`).
 The Go window, its bindings and the embedding of the build output belong to [go-quicbaas](https://github.com/automate-the-things/go-quicbaas), in its `docs/desktop-gui/` folder.
 
 ## Problem
@@ -13,7 +14,7 @@ Two builds would drift apart.
 
 ## Shape
 
-There is one build output, and the choice is made at run time. For the client that most views share, one function makes it: `getSDKClient` in [sdkClient.ts](../../cmd/quicbaas/frontend/src/stores/sdkClient.ts).
+Today there is one build output, and the choice is made at run time. For the client that most views share, one function makes it: `getSDKClient` in [sdkClient.ts](../../cmd/quicbaas/frontend/src/stores/sdkClient.ts).
 
 | | Browser | Desktop |
 |---|---|---|
