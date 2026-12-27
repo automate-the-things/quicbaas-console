@@ -16,13 +16,16 @@ If the server lists no backend at all, the page says "No backends registered." a
 
 The page opens on a backend that answered with a list of models, trying Ollama first.
 If none did, it still selects one.
-Type a prompt and select **Send**.
+Wait until **Backend** shows a name: **Send** already works before that, but the prompt then goes out without a backend.
+Then type a prompt and select **Send**.
 
 ## Choose the target
 
 1. **Backend**: entries marked "session only" cannot be chosen here.
 2. **Host affinity**: leave **Any**, or pick one node. With a node picked,
    **Strict — fail if host offline** refuses to fall back to another node.
+   The list covers only the 25 nodes registered last, and offline nodes are in it too.
+   It is read when the page opens: after you switch the tenant, open another screen and come back.
 3. **Model**: pick from the list, or type a name under **Override (optional)**. The override wins.
 
 Changing the backend or the node reloads the models. Wait for the list and check **Model** before you send.
@@ -34,7 +37,7 @@ is gone. Set **Host affinity** to **Any** before you change the backend.
 1. Open **System prompt** if you want to add one. It is marked "set" once it has text.
 2. Fill in **Prompt**.
 3. Turn **Stream** off if you want to see why a call fails. With it on, a call that fails on the node shows no
-   error and no answer. The answer comes in one piece either way, because the server does not send parts yet.
+   error and no answer. With it on, the answer appears in parts as the server sends them.
 4. Select **Send**.
 
 **Cancel** stops waiting for the answer when **Stream** is on.
@@ -61,7 +64,7 @@ running then goes on, and is listed when it completes.
 | Message | What to do |
 |---|---|
 | "Failed to load backends: …" | The server refused or did not answer. Reload the page. |
-| "No fleet nodes found for this backend." | The backend has no node, or the node list could not be read. Deploy a node, or send with no node chosen if the backend does not need one. |
+| "No fleet nodes found for this backend." | The backend has no node among the 25 registered last, or the node list could not be read. Deploy a node, or send with no node chosen if the backend does not need one. |
 | "Failed to load models: …" | Select **Retry**, or type a model under **Override (optional)**. |
 | "No models reachable. The fleet node's backend may not be configured." | Check the backend on the node. |
 | "No provider configured for this backend — see Settings → Inference Providers." | The console has no such screen and the link does nothing. Configure the provider on the server. |
