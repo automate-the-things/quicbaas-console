@@ -14,7 +14,8 @@ page shows an error instead of the projects.
 - Sign in ([sign-in](../sign-in/user.md)) and select the tenant that owns the project.
 - To bind a project to a repository, store the forge token as a secret first
   ([secrets](../secrets/user.md)). You can also create it from a secret box in the binding: type a new
-  name and choose **Create secret**.
+  name, choose **Create secret**, enter its
+  **Value** and choose **Create**.
 - To sign commits, create the SSH key first ([keys-crypto](../keys-crypto/user.md)).
 
 ## Screen
