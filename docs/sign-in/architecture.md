@@ -94,8 +94,6 @@ The other tabs notice through the browser's `storage` event and validate again.
 They find no token and end without a reason, so only the tab that ended the session shows one.
 When `validateSession` has to renew first and the renewal is refused, no reason shows either: the function then finds no token and ends the session a second time, with an empty reason.
 
-**Sign out** first calls the SDK's `logout` with the access token, then ends the session in the browser whether or not that call succeeded.
-
 ## Trust boundaries
 
 - The server decides who the user is and what they may do. The page reads the token's claims only to address the right tenant, to tell sessions apart and to know when to renew.
