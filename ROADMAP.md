@@ -18,7 +18,7 @@ None.
 
 ## Now
 
-- **standalone-build** — the browser tests start the pinned server and serve the built console in front of it — [#1](../../issues/1) — open
+- **standalone-build** — the browser tests start the pinned server, for which `scripts/core-server.mjs` is ready, and serve the built console in front of it — [#1](../../issues/1) — open
 - **standalone-build** — the frontend builds, is tested and is released from this repository — [#1](../../issues/1) — blocked: go-quicbaas releases no `@quicbaas/svelte-security` package, and its released Linux server is built without the REST API and UI
 - **docs-match-main** — the documentation describes what main does today — [#10](../../issues/10) — open
 
