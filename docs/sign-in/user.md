@@ -1,6 +1,6 @@
 # Sign-in user guide
 
-> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-23
+> **Status: NORMATIVE** · Scope: quicbaas-console · Last verified: 2026-12-27
 > Conflicts with this document are defects. Fix them here first.
 
 You sign in with a passkey or with a PIV smartcard.
@@ -40,7 +40,7 @@ The page then shows one of these:
 
 1. Open `#/login`, or any screen without a session.
 2. Select **Sign in with passkey**.
-3. Enter your **Organization** and **Email address**. The organization starts as `system`, or as the one you last signed in to with a passkey from this browser.
+3. Enter your **Organization** and **Email address**. The organization is its id, not its name: "Account created!" shows it after you register, and it is the `<tenant>` part of an invitation link. The field starts as `system`, or as the one you last signed in to with a passkey from this browser.
 4. Select **Authenticate** and use your key within 60 seconds.
 
 ## Sign in with a smartcard
@@ -56,14 +56,16 @@ After either method you arrive at [Overview](../system-overview/user.md), not at
 
 The session renews by itself while you work.
 If the server answers a renewal with an error, even a temporary one, the session ends in every tab and you have to sign in again.
-Save your input before a planned restart of the server.
+The console also checks the session with the server when you open or reload it. If the server cannot be reached then, the session ends in the same way.
+Save your input before a planned restart of the server, and do not reload the console until the server is back.
 **Sign out** in the header removes the stored sign-in from this browser and opens the sign-in page.
 Other tabs of this browser that have the console open return to the sign-in page too.
 The browser does this even when the server cannot be reached.
 
 ## Troubleshooting
 
-When a session ends by itself, the sign-in page shows the reason, for example "Your session is no longer valid. Please sign in again."
+When a session ends by itself, the sign-in page usually shows the reason, for example "Your session is no longer valid. Please sign in again."
+It shows no reason in the other open tabs, or when the server refuses to renew an expired session as you open or reload the console.
 
 | Message on the sign-in page | What to do |
 |---|---|
@@ -74,8 +76,9 @@ When a session ends by itself, the sign-in page shows the reason, for example "Y
 | "PIV smartcard login is not enabled on this server. Contact your admin." | Use a passkey. |
 | "Your smartcard isn't recognized." | The server did not accept the certificate. Ask your administrator whether it is enrolled. |
 | "No matching PIV identity." | Insert the card, then try again. |
-| "Can't reach the server right now." | Try again when the server is back. |
+| "Can't reach the server right now." | Try again when the server is back. If the server is up, check that the browser supports WebAuthn and that the address starts with `https://` or is `localhost`: a passkey sign-in shows the same message when the browser offers the page no WebAuthn. |
 | "Your session could not be confirmed. Please sign in again." | The server did not answer, or answered with an error, when the session was checked. Sign in when it is back. |
+| "Your session could not be renewed", with the server's reason, if it gave one, and the HTTP status | The server answered the renewal with an error. Sign in again. |
 
 | Message while registering or activating | What to do |
 |---|---|
@@ -83,5 +86,5 @@ When a session ends by itself, the sign-in page shows the reason, for example "Y
 | "Can't reach the authenticator right now. Make sure your security key is connected." | Connect the key, then try again. |
 | "Credential creation was declined or cancelled. Try again with your hardware key." | Shown while registering. Select **Try again**. The form keeps what you typed. |
 | "This invite link may have expired or already been used." | The invitation could not be loaded. The message above this one gives the reason. If the invitation is no longer valid, ask for a new one. |
-| "Your browser does not support WebAuthn. Use a modern browser or switch to PIV activation." | Do one of the two. |
+| "Your browser does not support WebAuthn. Use a modern browser or switch to PIV activation." | Use another browser, or choose **PIV Certificate** if the page offers it. |
 | "No supported authentication method available for this invite." | Ask your administrator for an invitation with another method. |
