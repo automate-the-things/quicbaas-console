@@ -71,7 +71,7 @@ flowchart LR
 
 - `orchestrator.svelte.ts` returns empty lists as soon as its data is out of scope, so old rows are unreachable before they are released.
 - A read keeps the scope it was started under, and its answer is dropped when the scope has moved.
-- A detail page opened from a link waits for `readyScope()` and asks again when the scope changes, because start-up validation can move it while the first read is under way.
+- The job, session and task pages, opened from a link, wait for `readyScope()` and ask again when the scope changes, because start-up validation can move it while the first read is under way.
 - A tenant selection records the session it was made in and lapses with it. It is not a stored preference.
 
 A new store that caches tenant or user data must subscribe with `onSessionScopeChange`.
