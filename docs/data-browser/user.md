@@ -29,6 +29,7 @@ Four screens, in the **Data** section of the sidebar, read and change stored dat
 Keys are grouped by entity type. **Entity type** starts as `default`; type another one and leave the field to load its keys.
 An empty field means `default`. Wait until the new keys are listed before you edit or delete: if they cannot be loaded, the old keys stay on the screen, but **Edit** and **Delete** act on the new entity type. The search box, **Filter by key…**, matches the key and the value.
 The **Preview** column shows the first 80 characters of the value.
+"No keys for entity type …" below an error does not mean that there are none.
 
 - **Store a value:** press **Put Key**, fill in **Key** and **Value (JSON)**, then press **Store**. Storing under an existing key replaces its value without a warning.
 - **See a whole value:** press the eye button (**View** and the key name).
@@ -36,6 +37,7 @@ The **Preview** column shows the first 80 characters of the value.
 - **Delete a key:** press the bin button (**Delete** and the key name), then **Delete** in the "Delete Key?" dialog. This cannot be undone.
 
 A value must be valid JSON, so plain text needs quotation marks: `"hello"`.
+The screen rounds whole numbers above 9007199254740991, also when you only edit another part of the value. Store such a number as text, in quotation marks.
 
 ## Vectors
 
@@ -53,13 +55,14 @@ The screen has no control to add, view or delete a single vector.
 ### Query a metric
 
 1. Pick a name under **Metrics**, or type it in **Metric**.
-2. Set the range with **1h**, **24h** or **7d**, or with **Start (local time)** and **End (local time)**. The range starts as the last hour. Its end is the minute at which you opened the screen or pressed a range button, and it does not move: press the button again to include newer points.
+2. Set the range with **1h**, **24h** or **7d**, or with **Start (local time)** and **End (local time)**. The range starts as the last hour. Its end is the start of the minute in which you opened the screen or pressed a range button, and it does not move. To include a point that you have just written, set **End** to a later time, or press the button again in the next minute.
 3. Optionally fill in **Tag filter** as `host=web-01,region=eu`, and choose an **Aggregation** and an **Interval**. The aggregation `percentile` adds a **Percentile (0-100)** field, which starts at 95.
 4. Press **Query**.
 
 The chart button beside a metric's name runs the query for that metric with the settings already in the panel.
 
 The answer is a chart with a table of points, a chart alone for grouped results, or a single aggregated number.
+The title of a single number follows the **Metric** and **Aggregation** fields, also when you change them after the answer. Press **Query** again after a change.
 **Download CSV** saves every point of the answer, also those that the table's search or paging hides; it is not offered for results that are only grouped on the chart.
 
 ### Write a point
@@ -67,23 +70,24 @@ The answer is a chart with a table of points, a chart alone for grouped results,
 Press **Write Point**, fill in **Metric Name** and **Value**, and optionally **Tags (JSON object, optional)**, then press **Write**.
 
 Leave **Timestamp (ISO 8601)** untouched to use the time at which you opened the dialog, even if the field looks empty.
-A time you pick there is sent without a time zone, unlike the query range, so the server refuses it (#16).
+A time you pick there is sent without a time zone, unlike the query range, so the server refuses it (#16). Clear the field to use the time at which you press **Write**.
 
 ### Set retention
 
 Select a metric from the list, or type the full name of a listed metric in **Metric**. **Retention** then shows its policy, or "No policy set".
-If an error appears there before you press **Save**, the policy could not be read: do not save then, or you may replace a policy you cannot see. After saving, wait for the result before you select another metric.
+If an error appears there before you press **Save**, the policy could not be read: do not save then, or you may replace a policy you cannot see. To read it again, select another metric and then this one. After saving, wait for the result before you select another metric.
 Fill in **Duration** in hours or days, and optionally **Resolution (seconds, optional)** and **Downsample aggregation**, then press **Save**.
 The screen can replace a policy but has no control to remove one.
 
 ### Delete a metric
 
-Press the bin button beside the metric, then **Delete** in the "Delete Series?" dialog. All data for the metric is deleted, and this cannot be undone.
+Press the bin button beside the metric, then **Delete** in the "Delete Series?" dialog. The screen sends no time range, and the server deletes points only between a start and an end time. The points therefore stay, although "Series "…" deleted." appears.
+To delete points, use the server's command line: `quicbaas ts delete` with `--metric`, `--start` and `--end`. It does not ask for confirmation.
 
 ## Objects
 
 - **Find objects:** type the start of a key in **Filter by key prefix (e.g. uploads/)…** and leave the field to ask the server again. **Search objects...** searches only the objects already listed. **Refresh** loads the list again.
-- **Upload:** press **Upload** and choose a **File**. **Object Key** takes the file's name if it is empty. Press **Upload** in the dialog. The screen does not warn you when the key is already in the list.
+- **Upload:** press **Upload** and choose a **File**. **Object Key** takes the file's name if it is empty; if you then choose another file, it keeps the first name, so correct it. Press **Upload** in the dialog. The screen does not warn you when the key is already in the list.
 - **Download:** press the download button. The file is saved under the last part of its key.
 - **Copy the address:** press the copy button (**Copy URL for** and the key). The address carries no sign-in, so it opens only for a client that the server accepts.
 - **Delete:** press the bin button, then **Delete** in the "Delete Object?" dialog. This cannot be undone.
