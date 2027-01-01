@@ -3,7 +3,7 @@
 > **Status: REFERENCE** · Last verified: 2026-12-27
 > The web UI and desktop GUI front end of [go-quicbaas](https://github.com/automate-the-things/go-quicbaas), whose sources live here.
 
-[![AGPL-3.0 License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![AGPL-3.0-only License](https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg)](LICENSE)
 [![Commercial License](https://img.shields.io/badge/license-Commercial-green.svg)](LICENSE-COMMERCIAL.md)
 
 The console is the graphical front end that operators and users of a go-quicbaas server work in. It is a Svelte 5 and TypeScript application built with Vite. One bundle will serve two shells: the go-quicbaas daemon at `/ui/`, over REST, and the go-quicbaas desktop client, over Wails bindings. go-quicbaas owns the server, the desktop window and its bindings, and the embedding of the built bundle.
@@ -162,7 +162,7 @@ While the frontend is skipped, `make lint` runs only the repository checks: the 
 
 quicbaas-console is available under a **dual-license model**:
 
-- **GNU Affero General Public License v3.0 (AGPL-3.0)**, the open-source license: see [LICENSE](LICENSE). If you modify the software and provide it as a service over a network, you must make your modified source available under the same license.
+- **GNU Affero General Public License, version 3 only (`AGPL-3.0-only`)**, the open-source license: see [LICENSE](LICENSE). If you modify the software and provide it as a service over a network, you must make your modified source available under the same license.
 - **Commercial license**, from Automate The Things, LLC, for use in proprietary software without the source disclosure requirements of AGPL-3.0: see [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md). Contact: licensing@automatethethings.com.
 
 [NOTICE](NOTICE) lists the third-party components.
